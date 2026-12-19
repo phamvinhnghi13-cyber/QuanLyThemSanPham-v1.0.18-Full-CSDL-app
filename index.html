@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#125B7A" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" href="icons/icon-192.png" />
+<title>Quản Lý &amp; Thêm Sản Phẩm (v1.0.18) — Linh Kiện Pin Tháp Mười</title>
+<style>
+  :root {
+    --app-bg: #f0f2f5;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --primary: #2271b1;
+    --primary-dark: #135e96;
+    --accent: #0f766e;
+    --danger: #dc2626;
+    --border: #e2e8f0;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--app-bg);
+    color: var(--text-main);
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  body { padding-bottom: 112px; transition: background-color 0.25s ease; }
+
+  /* HEADER — SEN THAP MUOI + TRANSPARENT BUTTONS */
+  .app-header {
+    position: sticky; top: 0; z-index: 40;
+    margin: 8px 10px 10px;
+    border-radius: 16px;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+    border: 1px solid rgba(255,255,255,0.35);
+  }
+  .header-overlay {
+    background: linear-gradient(180deg, rgba(8, 28, 36, 0.22) 0%, rgba(8, 28, 36, 0.14) 55%, rgba(8, 28, 36, 0.30) 100%);
+    padding: 10px 12px 10px;
+  }
+  .header-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .brand-wrap {
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+  }
+  .brand-logo {
+    width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+    border: 1.5px solid rgba(255,255,255,0.75);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+    cursor: pointer; object-fit: cover; background: rgba(18, 108, 148, 0.35);
+    transition: transform 0.12s ease;
+  }
+  .brand-logo:active { transform: scale(0.92); }
+  .brand-pill {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.55);
+    border-radius: 999px;
+    padding: 4px 10px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.2px;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.75), 0 0 8px rgba(0,0,0,0.45);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 190px;
+  }
+  .header-meta {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0;
+  }
+  .weather-chip, .clock-chip {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.52);
+    border-radius: 999px;
+    padding: 2px 8px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.82);
+    white-space: nowrap;
+  }
+  .clock-chip { border: none; padding: 0 2px; font-size: 11.5px; color: #fef08a; }
+  .header-actions {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .h-btn {
+    appearance: none;
+    background: transparent;
+    color: #ffffff;
+    border: 1.2px solid rgba(255,255,255,0.75);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.85), 0 0 6px rgba(0,0,0,0.45);
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .h-btn:active { transform: scale(0.95); background: rgba(255,255,255,0.18); }
+  .h-btn.primary { border-color: rgba(255,255,255,0.95); }
+
+  /* MAIN CONTAINER & CARDS */
+  .container { max-width: 780px; margin: 0 auto; padding: 0 10px 14px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 13px;
+    margin-bottom: 11px;
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700; color: var(--text-main);
+    margin: 0 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card-sub { font-size: 12px; color: var(--text-muted); margin: 0 0 8px; }
+
+  /* ADMIN BANNER */
+  .admin-banner {
+    display: none;
+    align-items: center; justify-content: space-between; gap: 8px;
+    background: linear-gradient(90deg, #064e3b, #0f766e);
+    color: #fff; border-radius: 12px; padding: 9px 12px; margin-bottom: 10px;
+    font-size: 12.5px; font-weight: 600;
+  }
+  .admin-banner.show { display: flex; }
+  .admin-only { display: none; }
+  body.admin-unlocked .admin-only { display: block; }
+
+  /* FORM CONTROLS */
+  label.fld-lbl {
+    display: block; font-size: 12px; font-weight: 600; color: #334155; margin: 0 0 4px;
+  }
+  input[type="text"], input[type="number"], input[type="password"], input[type="url"], select, textarea {
+    width: 100%; padding: 9px 10px; border-radius: 9px;
+    border: 1px solid #cbd5e1; background: #fff; color: var(--text-main);
+    font-size: 13.5px; font-family: inherit; outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.14);
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; margin-bottom: 8px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; align-items: end; margin-bottom: 8px; }
+  .fld { margin-bottom: 9px; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 12px; border-radius: 9px; border: 1px solid #cbd5e1;
+    background: #fff; color: var(--text-main); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: transform 0.1s ease, background 0.15s ease;
+    text-decoration: none;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .btn-row-3 { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; align-items: center; margin-top: 8px; }
+
+  /* SYNC SPIN SVG */
+  .sync-svg { width: 15px; height: 15px; display: inline-block; flex-shrink: 0; }
+  .is-spinning .sync-svg { animation: spin360 0.85s linear infinite; }
+  @keyframes spin360 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* SUB-TABS (10 PRODUCT DATA TABS) */
+  .sub-tabs {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .sub-tabs::-webkit-scrollbar { display: none; }
+  .sub-tab {
+    flex-shrink: 0; padding: 6px 11px; border-radius: 999px;
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .sub-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .sub-pane { display: none; }
+  .sub-pane.active { display: block; }
+
+  /* 2-ROW RICH TOOLBAR */
+  .editor-toolbar {
+    display: flex; flex-direction: column; gap: 5px;
+    background: #f8fafc; border: 1px solid #cbd5e1; border-bottom: none;
+    border-radius: 9px 9px 0 0; padding: 6px;
+  }
+  .toolbar-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tb-btn {
+    padding: 4px 9px; font-size: 12px; font-weight: 700; border-radius: 6px;
+    border: 1px solid #cbd5e1; background: #fff; color: #1e293b; cursor: pointer;
+  }
+  .tb-btn:active { background: #e2e8f0; }
+  .rich-editor {
+    min-height: 140px; border: 1px solid #cbd5e1; border-radius: 0 0 9px 9px;
+    padding: 10px; background: #fff; outline: none; font-size: 13.5px;
+  }
+  .rich-editor table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+  .rich-editor td, .rich-editor th { border: 1px solid #cbd5e1; padding: 5px 7px; font-size: 12.5px; }
+
+  /* YOUTUBE 16:9 */
+  .yt-wrap {
+    position: relative; width: 100%; padding-top: 56.25%;
+    border-radius: 10px; overflow: hidden; background: #0f172a; margin-top: 8px;
+  }
+  .yt-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* CATEGORY CHIPS & ATTRIBUTE ROWS */
+  .cat-box {
+    max-height: 155px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 9px;
+    padding: 8px; background: #f8fafc; display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .cat-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+    border-radius: 999px; background: #fff; border: 1px solid #cbd5e1; font-size: 12px; cursor: pointer;
+  }
+  .cat-chip input { margin: 0; }
+  .attr-row { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 6px; margin-bottom: 6px; align-items: center; }
+  .sku-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* IMAGE UPLOAD PREVIEW */
+  .img-preview-box {
+    width: 110px; height: 110px; border-radius: 10px; border: 1px dashed #94a3b8;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    background: #f8fafc; color: #64748b; font-size: 11px; text-align: center;
+  }
+  .img-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+  .gal-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .gal-item { position: relative; width: 72px; height: 72px; border-radius: 8px; overflow: hidden; border: 1px solid #cbd5e1; }
+  .gal-item img { width: 100%; height: 100%; object-fit: cover; }
+  .gal-del {
+    position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%;
+    border: none; background: rgba(220,38,38,0.88); color: #fff; font-size: 12px; cursor: pointer;
+  }
+
+  /* PRODUCT LIST */
+  .prod-card {
+    display: flex; gap: 10px; padding: 10px; border-radius: 12px;
+    border: 1px solid var(--border); background: #fff; margin-bottom: 8px;
+  }
+  .prod-thumb {
+    width: 68px; height: 68px; border-radius: 9px; object-fit: cover; flex-shrink: 0;
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+  }
+  .prod-info { flex: 1; min-width: 0; }
+  .prod-name { font-weight: 700; font-size: 13.5px; color: #0f172a; margin: 0 0 3px; }
+  .prod-price { font-weight: 700; color: #dc2626; font-size: 13px; }
+  .prod-price .old { color: #94a3b8; text-decoration: line-through; font-weight: 500; margin-left: 5px; font-size: 11.5px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; background: #e2e8f0; color: #334155;
+  }
+  .badge.green { background: #dcfce7; color: #166534; }
+  .badge.red { background: #fee2e2; color: #991b1b; }
+  .badge.blue { background: #e0f2fe; color: #075985; }
+
+  /* CONTACT TAB (6 DIRECT ACTION BUTTONS) */
+  .contact-hero {
+    display: flex; align-items: center; gap: 12px; padding: 12px;
+    border-radius: 12px; background: linear-gradient(135deg, #e0f2fe 0%, #ecfdf5 100%);
+    margin-bottom: 12px;
+  }
+  .contact-hero img { width: 58px; height: 58px; border-radius: 14px; flex-shrink: 0; }
+  .hours-pill {
+    display: inline-block; margin-top: 5px; padding: 3px 10px; border-radius: 999px;
+    background: #dcfce7; color: #15803d; font-size: 12px; font-weight: 700;
+  }
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px;
+  }
+  .c-action {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    padding: 13px 8px; border-radius: 12px; border: 1px solid #cbd5e1;
+    background: #f8fafc; color: #0f172a; text-decoration: none;
+    font-weight: 700; font-size: 13px; cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .c-action:active { transform: scale(0.96); background: #e0f2fe; border-color: var(--primary); }
+  .c-action .ic { font-size: 22px; line-height: 1; }
+  .info-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .info-table td { padding: 7px 2px; border-bottom: 1px solid #f1f5f9; }
+  .info-table td:first-child { color: var(--text-muted); width: 38%; }
+  .info-table td:last-child { text-align: right; font-weight: 600; word-break: break-word; }
+
+  /* COLLAPSIBLE CARDS (API & APP BG) */
+  .collapse-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
+  }
+  .collapse-body { margin-top: 10px; }
+  .collapse-body.hidden { display: none; }
+  .status-line { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .status-line.clamp { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; background: #f1f5f9; color: #475569;
+  }
+  .pill.online { background: #dcfce7; color: #166534; }
+  .color-dot {
+    width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #94a3b8; display: inline-block; vertical-align: middle;
+  }
+  .swatch-grid { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+  .swatch {
+    padding: 5px 9px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+    font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    background: #fff; color: #1e293b;
+  }
+  .swatch.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(34,113,177,0.2); }
+
+  /* HEADER PREVIEW IN SETTINGS */
+  .hdr-preview {
+    height: 74px; border-radius: 12px; background-size: cover; background-position: center;
+    overflow: hidden; border: 1px solid #cbd5e1; margin: 8px 0;
+  }
+  .hdr-preview-in {
+    height: 100%; background: rgba(8,28,36,0.22); padding: 8px 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* CODE BLOCK */
+  pre.code-box {
+    background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 9px;
+    font-size: 11.5px; overflow-x: auto; max-height: 220px; margin: 8px 0 0;
+  }
+
+  /* MARQUEE + FOOTER + BOTTOM NAV */
+  .marquee-bar {
+    position: fixed; left: 0; right: 0; bottom: 56px; z-index: 35;
+    height: 26px; overflow: hidden; display: flex; align-items: center;
+    background: rgba(255,255,255,0.72); backdrop-filter: blur(4px);
+    border-top: 1px solid rgba(148,163,184,0.28);
+  }
+  .marquee-bar.hidden { display: none; }
+  .marquee-track {
+    display: inline-block; white-space: nowrap; font-weight: 700; font-size: 12.5px;
+    padding-left: 100%; animation: lkptm-marquee 26s linear infinite;
+  }
+  @keyframes lkptm-marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+  .app-footer {
+    text-align: center; font-size: 11.5px; color: var(--text-muted); padding: 6px 10px 14px;
+  }
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 56px; z-index: 45;
+    background: #ffffff; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    box-shadow: 0 -2px 10px rgba(15,23,42,0.06);
+  }
+  .nav-btn {
+    appearance: none; border: none; background: transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: #64748b; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .nav-btn .n-ic { font-size: 19px; line-height: 1; display: inline-block; }
+  .nav-btn.active { color: var(--primary); }
+  .gear-spin { animation: gearRotate 0.65s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @keyframes gearRotate {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(200deg) scale(1.18); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  /* MODAL & TOAST */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 80; background: rgba(15,23,42,0.55);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto;
+    background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(16px);
+    background: rgba(15,23,42,0.92); color: #fff; padding: 9px 15px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; z-index: 99; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease; max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="appHeader" class="app-header">
+  <div class="header-overlay">
+    <div class="header-top">
+      <div class="brand-wrap">
+        <img id="brandLogo" class="brand-logo" alt="Sen Tháp Mười" onclick="handleLogoTap()" />
+        <div id="hdrTitlePill" class="brand-pill">QUẢN LÝ &amp; THÊM SẢN PHẨM</div>
+      </div>
+      <div class="header-meta">
+        <div id="weatherChip" class="weather-chip">☀️ Tháp Mười 27°C</div>
+        <div id="clockChip" class="clock-chip">--:--:--</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="h-btn" onclick="newProductForm()">+ Mới</button>
+      <button type="button" class="h-btn" onclick="saveCurrentProduct('draft')">Lưu nháp</button>
+      <button type="button" class="h-btn" onclick="previewCurrentProduct()">Xem</button>
+      <button type="button" class="h-btn primary" onclick="saveCurrentProduct('publish')">Đăng</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- ADMIN BANNER -->
+  <div id="adminBanner" class="admin-banner">
+    <span>🔓 Chế độ Quản trị (Admin) đang mở khóa</span>
+    <button type="button" class="btn btn-sm" onclick="lockAdmin()">🔒 Ẩn &amp; Khóa</button>
+  </div>
+
+  <!-- TAB 1: PRODUCT EDITOR -->
+  <section id="tab-editor" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">
+        <span id="editorModeLabel">Thêm sản phẩm mới</span>
+        <span id="editingIdPill" class="pill">Bản mới</span>
+      </div>
+      <div class="fld">
+        <label class="fld-lbl">Tên sản phẩm *</label>
+        <input type="text" id="pName" placeholder="VD: Tấm pin Longi 550W Hi-MO 5..." />
+      </div>
+      <div class="row-2">
+        <div>
+          <label class="fld-lbl">Mã sản phẩm (SKU)</label>
+          <input type="text" id="pSku" placeholder="VD: LONGI-550W" />
+        </div>
+        <div>
+          <label class="fld-lbl">Trạng thái</label>
+          <select id="pStatus">
+            <option value="publish">Công khai (Đăng ngay)</option>
+            <option value="draft">Bản nháp</option>
+          </select>
+        </div>
+      </div>
+      <div class="fld">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+          <label class="fld-lbl" style="margin:0;">Danh mục sản phẩm</label>
+          <button type="button" id="btnSyncCat" class="btn btn-sm" onclick="syncCategoriesFromWeb()">
+            <span class="sync-svg-slot"></span><span>Đồng bộ</span>
+          </button>
+        </div>
+        <div id="pCategoriesBox" class="cat-box"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Dữ liệu sản phẩm (10 mục WooCommerce)</span></div>
+      <div class="sub-tabs" id="subTabsNav">
+        <button type="button" class="sub-tab active" onclick="switchSubTab('st-general', this)">1. Tổng quan</button>
+        <button type="button" class="sub-tab" onclick="switchSubTab('st-inventory', this)">2. Kho hàng</button>
+        <button type="button" class="sub-tab" onclick="switchSubTab('st-shipping', this)">3. Giao hàng</button>
+        <button type="button" class="sub-tab" onclick="switchSubTab('st-linked', this)">4. Liên kết</button>
+        <button type="button" class="sub-tab" onclick="switchSubTab('st-attrs', this)">5. Thuộc tính</button>
+        <button type="button" class="sub-tab" onclick="switchSubTab('st-advanced', this)">6. Nâng cao</button>
+        <button type="button" class="sub-tab" onclick="switchSubTab('st-specs', this)">7. Thông số KT</button>
+        <button type="button" class="sub-tab" onclick="switchSubTab('st-video', this)">8. Video YT</button>
+        <button type="button" class="sub-tab" onclick="switchSubTab('st-media', this)">9. Ảnh &amp; Album</button>
+        <button type="button" class="sub-tab" onclick="switchSubTab('st-seo', this)">10. SEO &amp; Tags</button>
+      </div>
+
+      <!-- 1. General -->
+      <div id="st-general" class="sub-pane active">
+        <div class="row-2">
+          <div>
+            <label class="fld-lbl">Giá bán thường (₫)</label>
+            <input type="number" id="pRegPrice" placeholder="VD: 2650000" />
+          </div>
+          <div>
+            <label class="fld-lbl">Giá khuyến mãi (₫)</label>
+            <input type="number" id="pSalePrice" placeholder="VD: 2490000" />
+          </div>
+        </div>
+        <div class="fld">
+          <label class="fld-lbl">Loại sản phẩm</label>
+          <select id="pType">
+            <option value="simple">Sản phẩm đơn giản</option>
+            <option value="variable">Sản phẩm có biến thể</option>
+          </select>
+        </div>
+        <div class="fld">
+          <label class="fld-lbl">Mô tả ngắn</label>
+          <textarea id="pShortDesc" rows="3" placeholder="Tóm tắt điểm nổi bật sản phẩm..."></textarea>
+        </div>
+      </div>
+
+      <!-- 2. Inventory -->
+      <div id="st-inventory" class="sub-pane">
+        <div class="row-2">
+          <div>
+            <label class="fld-lbl">Số lượng tồn kho</label>
+            <input type="number" id="pStockQty" placeholder="VD: 20" />
+          </div>
+          <div>
+            <label class="fld-lbl">Tình trạng kho</label>
+            <select id="pStockStatus">
+              <option value="instock">Còn hàng</option>
+              <option value="outofstock">Hết hàng</option>
+              <option value="onbackorder">Đặt trước</option>
+            </select>
+          </div>
+        </div>
+        <label class="cat-chip"><input type="checkbox" id="pManageStock" checked /> Quản lý số lượng tồn kho</label>
+      </div>
+
+      <!-- 3. Shipping -->
+      <div id="st-shipping" class="sub-pane">
+        <div class="fld">
+          <label class="fld-lbl">Trọng lượng (kg)</label>
+          <input type="text" id="pWeight" placeholder="VD: 2.5" />
+        </div>
+        <div class="row-3">
+          <div><label class="fld-lbl">Dài (mm)</label><input type="text" id="pDimL" placeholder="Dài" /></div>
+          <div><label class="fld-lbl">Rộng (mm)</label><input type="text" id="pDimW" placeholder="Rộng" /></div>
+          <div><label class="fld-lbl">Cao (mm)</label><input type="text" id="pDimH" placeholder="Cao" /></div>
+        </div>
+      </div>
+
+      <!-- 4. Linked -->
+      <div id="st-linked" class="sub-pane">
+        <div class="fld">
+          <label class="fld-lbl">Sản phẩm bán thêm (Upsell SKUs)</label>
+          <input type="text" id="pUpsell" placeholder="VD: LONGI-580W-H6, PIN-33140-15AH" />
+        </div>
+        <div class="fld">
+          <label class="fld-lbl">Sản phẩm bán chéo (Cross-sell SKUs)</label>
+          <input type="text" id="pCrossSell" placeholder="VD: SAC-21V-2A-DC, KEM-NI-015-8" />
+        </div>
+      </div>
+
+      <!-- 5. Attributes -->
+      <div id="st-attrs" class="sub-pane">
+        <div id="attrList"></div>
+        <button type="button" class="btn btn-sm" onclick="addAttrRow('','')">+ Thêm thuộc tính</button>
+      </div>
+
+      <!-- 6. Advanced -->
+      <div id="st-advanced" class="sub-pane">
+        <div class="fld">
+          <label class="fld-lbl">Ghi chú mua hàng</label>
+          <textarea id="pPurchaseNote" rows="2" placeholder="VD: Bảo hành 12 tháng tại Solar Ngọc Giàu - Tháp Mười"></textarea>
+        </div>
+        <div class="row-2">
+          <div><label class="fld-lbl">Thứ tự menu</label><input type="number" id="pMenuOrder" value="0" /></div>
+          <div><label class="cat-chip" style="margin-top:18px;"><input type="checkbox" id="pReviewsAllowed" checked /> Cho phép đánh giá</label></div>
+        </div>
+      </div>
+
+      <!-- 7. Technical Specs (2-row rich toolbar) -->
+      <div id="st-specs" class="sub-pane">
+        <div class="editor-toolbar">
+          <div class="toolbar-row">
+            <button type="button" class="tb-btn" onclick="execRich('bold')"><b>B</b></button>
+            <button type="button" class="tb-btn" onclick="execRich('italic')"><i>I</i></button>
+            <button type="button" class="tb-btn" onclick="execRich('underline')"><u>U</u></button>
+            <button type="button" class="tb-btn" onclick="execRich('formatBlock','H3')">H3</button>
+            <button type="button" class="tb-btn" onclick="execRich('insertUnorderedList')">• DS</button>
+            <button type="button" class="tb-btn" onclick="execRich('insertOrderedList')">1. DS</button>
+          </div>
+          <div class="toolbar-row">
+            <button type="button" class="tb-btn" onclick="insertSpecTable()">+ Bảng thông số</button>
+            <button type="button" class="tb-btn" onclick="execRich('justifyLeft')">Trái</button>
+            <button type="button" class="tb-btn" onclick="execRich('justifyCenter')">Giữa</button>
+            <button type="button" class="tb-btn" onclick="execRich('removeFormat')">Xóa định dạng</button>
+          </div>
+        </div>
+        <div id="pDescEditor" class="rich-editor" contenteditable="true"></div>
+      </div>
+
+      <!-- 8. Video YouTube 16:9 -->
+      <div id="st-video" class="sub-pane">
+        <div class="fld">
+          <label class="fld-lbl">Liên kết hoặc ID video YouTube</label>
+          <input type="text" id="pYoutube" placeholder="https://www.youtube.com/watch?v=..." oninput="renderYoutubePreview()" />
+        </div>
+        <div id="ytPreviewArea"></div>
+      </div>
+
+      <!-- 9. Featured Image & Gallery -->
+      <div id="st-media" class="sub-pane">
+        <div class="fld">
+          <label class="fld-lbl">Ảnh đại diện (_lkptm_image_base64)</label>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div id="featuredPreview" class="img-preview-box">Chưa có ảnh</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label class="btn btn-sm btn-primary">📷 Chọn ảnh đại diện<input type="file" accept="image/*" style="display:none;" onchange="handleFeaturedUpload(event)" /></label>
+              <button type="button" class="btn btn-sm btn-danger" onclick="clearFeaturedImg()">Xóa ảnh</button>
+            </div>
+          </div>
+        </div>
+        <div class="fld">
+          <label class="fld-lbl">Album ảnh sản phẩm (_lkptm_gallery_base64)</label>
+          <label class="btn btn-sm">🖼️ Thêm ảnh vào Album<input type="file" accept="image/*" multiple style="display:none;" onchange="handleGalleryUpload(event)" /></label>
+          <div id="galleryPreview" class="gal-grid"></div>
+        </div>
+      </div>
+
+      <!-- 10. SEO & Tags -->
+      <div id="st-seo" class="sub-pane">
+        <div class="fld">
+          <label class="fld-lbl">Từ khóa / Tags (ngăn cách bằng dấu phẩy)</label>
+          <input type="text" id="pTags" placeholder="VD: Longi, 550W, Solar, Pin 33140" />
+        </div>
+        <div class="fld">
+          <label class="fld-lbl">Tiêu đề SEO</label>
+          <input type="text" id="pSeoTitle" placeholder="Tiêu đề hiển thị Google..." />
+        </div>
+        <div class="fld">
+          <label class="fld-lbl">Mô tả SEO</label>
+          <textarea id="pSeoDesc" rows="2" placeholder="Mô tả ngắn chuẩn SEO..."></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PRODUCT LIST -->
+  <section id="tab-list" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Danh sách sản phẩm</span>
+        <button type="button" class="btn btn-sm btn-primary js-sync-all" onclick="syncAllFromWeb()">
+          <span class="sync-svg-slot"></span><span>Đồng bộ 2 chiều</span>
+        </button>
+      </div>
+      <div class="row-2">
+        <div>
+          <input type="text" id="searchInput" placeholder="🔍 Tìm tên, SKU (có/không dấu)..." oninput="renderProductList()" />
+        </div>
+        <div>
+          <select id="filterCat" onchange="renderProductList()"></select>
+        </div>
+      </div>
+      <div id="productListWrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CONTACT -->
+  <section id="tab-contact" class="tab-panel">
+    <div class="card">
+      <div class="contact-hero">
+        <img id="contactLogo" alt="Logo" />
+        <div style="min-width:0;">
+          <div id="cStoreName" style="font-size:17px;font-weight:800;color:#0f172a;">Linh Kiện Pin Tháp Mười</div>
+          <div id="cSubtitle" style="font-size:12.5px;color:#334155;margin-top:2px;">Phụ trách: Mr. Nghi • Chuyên Pin 18650, 21700, 33140 &amp; Solar</div>
+          <div id="cHoursBadge" class="hours-pill">07:30 – 20:00 hàng ngày</div>
+        </div>
+      </div>
+
+      <!-- 6 DIRECT ACTION BUTTONS -->
+      <div class="contact-grid">
+        <a id="btnCallDirect" class="c-action" href="tel:0937915712" onclick="return actionCallNow()">
+          <span class="ic">📞</span><span>Gọi ngay</span>
+        </a>
+        <a id="btnZaloDirect" class="c-action" href="https://zalo.me/0332486993" target="_blank" rel="noopener" onclick="return actionChatZalo()">
+          <span class="ic">💬</span><span>Chat Zalo</span>
+        </a>
+        <a id="btnWebDirect" class="c-action" href="https://linhkienpinthapmuoi.io.vn" target="_blank" rel="noopener" onclick="return actionOpenWebsite()">
+          <span class="ic">🌐</span><span>Mở Website</span>
+        </a>
+        <button type="button" class="c-action" onclick="actionCopyPhone()">
+          <span class="ic">📋</span><span>Sao chép SĐT</span>
+        </button>
+        <a id="btnMapsDirect" class="c-action" href="https://www.google.com/maps/search/?api=1&query=Solar+Ng%E1%BB%8Dc+Gi%C3%A0u+1756%2FTk+%E1%BA%A4p+3+T%C3%A2n+Ki%E1%BB%81u+Th%C3%A1p+M%C6%B0%E1%BB%9Di+%C4%90%E1%BB%93ng+Th%C3%A1p" target="_blank" rel="noopener" onclick="return actionOpenMaps()">
+          <span class="ic">📍</span><span>Google Maps</span>
+        </a>
+        <button type="button" class="c-action" onclick="actionShareContact()">
+          <span class="ic">📤</span><span>Chia sẻ</span>
+        </button>
+      </div>
+
+      <table class="info-table">
+        <tr><td>Hotline gọi trực tiếp</td><td id="cPhoneVal">0937915712</td></tr>
+        <tr><td>Zalo hỗ trợ</td><td id="cZaloVal">zalo.me/0332486993</td></tr>
+        <tr><td>Website</td><td id="cWebVal">linhkienpinthapmuoi.io.vn</td></tr>
+        <tr><td>Địa chỉ</td><td id="cAddrVal">Số 1756/Tk Ấp 3, Tân Kiều, Tháp Mười, Đồng Tháp</td></tr>
+        <tr><td>Giờ làm việc</td><td id="cHoursVal">07:30 – 20:00 hàng ngày</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span id="composerTitleEl">Soạn nhanh tin nhắn hỗ trợ / báo giá</span></div>
+      <div class="fld">
+        <textarea id="quickMsgInput" rows="3" placeholder="VD: Cho em hỏi giá tấm pin Longi 550W và cell pin 33140..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="sendQuickZalo()">💬 Chép tin &amp; mở Zalo</button>
+        <button type="button" class="btn" onclick="copyQuickMsg()">📋 Sao chép tin</button>
+      </div>
+    </div>
+
+    <!-- ADMIN CONTACT EDITOR -->
+    <div class="card admin-only">
+      <div class="card-title"><span>✏️ Chỉnh sửa thông tin liên hệ (Admin)</span></div>
+      <div class="fld"><label class="fld-lbl">Tên cửa hàng</label><input type="text" id="edStoreName" /></div>
+      <div class="fld"><label class="fld-lbl">Dòng phụ trách / Mô tả cửa hàng</label><input type="text" id="edSubtitle" /></div>
+      <div class="row-2">
+        <div><label class="fld-lbl">Số Hotline</label><input type="text" id="edPhone" /></div>
+        <div><label class="fld-lbl">Số Zalo riêng</label><input type="text" id="edZalo" /></div>
+      </div>
+      <div class="fld"><label class="fld-lbl">Website</label><input type="url" id="edWebsite" /></div>
+      <div class="fld"><label class="fld-lbl">Địa chỉ</label><input type="text" id="edAddress" /></div>
+      <div class="fld"><label class="fld-lbl">Liên kết Google Maps</label><input type="url" id="edMapsUrl" /></div>
+      <div class="fld"><label class="fld-lbl">Giờ làm việc</label><input type="text" id="edHours" /></div>
+      <button type="button" class="btn btn-primary" onclick="saveContactSettings()">💾 Lưu thông tin liên hệ</button>
+    </div>
+  </section>
+
+  <!-- TAB 4: SETTINGS -->
+  <section id="tab-settings" class="tab-panel">
+    <!-- 1. COLLAPSIBLE WOOCOMMERCE API -->
+    <div class="card">
+      <div class="collapse-head" onclick="toggleCard('apiBody','apiToggleBtn','apiStatusLine')">
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:15px;">Kết nối WooCommerce API</strong>
+            <span id="apiVersionPill" class="pill">v3 → v1</span>
+          </div>
+          <div id="apiStatusLine" class="status-line clamp">Chưa kết nối — chạm Mở để nhập khóa API</div>
+        </div>
+        <button type="button" id="apiToggleBtn" class="btn btn-sm">Mở ▾</button>
+      </div>
+      <div id="apiBody" class="collapse-body hidden">
+        <div class="fld">
+          <label class="fld-lbl">URL Website</label>
+          <input type="url" id="apiUrl" placeholder="https://linhkienpinthapmuoi.io.vn" />
+        </div>
+        <div class="row-2">
+          <div><label class="fld-lbl">Consumer Key</label><input type="text" id="apiCk" placeholder="ck_..." /></div>
+          <div><label class="fld-lbl">Consumer Secret</label><input type="password" id="apiCs" placeholder="cs_..." /></div>
+        </div>
+        <div class="row-2">
+          <div><label class="fld-lbl">User WP (tùy chọn)</label><input type="text" id="apiWpUser" placeholder="admin" /></div>
+          <div><label class="fld-lbl">App Pass WP (tùy chọn)</label><input type="password" id="apiWpPass" placeholder="xxxx xxxx xxxx" /></div>
+        </div>
+        <div class="btn-row-3">
+          <button type="button" class="btn btn-primary" onclick="saveApiForm()">Lưu API</button>
+          <button type="button" class="btn" onclick="testApiConnection()">Kiểm tra</button>
+          <button type="button" class="btn js-sync-all" onclick="syncAllFromWeb()">
+            <span class="sync-svg-slot"></span><span>Đồng bộ 2 chiều</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. WPCODE PHP -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <strong style="font-size:15px;">Mã PHP WPCode</strong>
+          <div class="status-line">Đẩy Ảnh đại diện &amp; Album base64 + mở CORS</div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" onclick="copyText(WPCODE_TEXT, 'Đã sao chép mã PHP WPCode!')">📋 Sao chép</button>
+          <button type="button" id="wpCodeBtn" class="btn btn-sm" onclick="toggleSimple('wpCodePre','wpCodeBtn')">Xem ▾</button>
+        </div>
+      </div>
+      <pre id="wpCodePre" class="code-box" style="display:none;"></pre>
+    </div>
+
+    <!-- 3. HEADER BACKGROUND -->
+    <div class="card">
+      <div class="card-title">
+        <span>Hình nền thanh tiêu đề</span>
+        <span id="hdrBgBadge" class="pill online">Sen Tháp Mười (mặc định)</span>
+      </div>
+      <div id="hdrPreview" class="hdr-preview">
+        <div class="hdr-preview-in">
+          <span class="brand-pill" style="max-width:170px;">QUẢN LÝ &amp; THÊM SẢN PHẨM</span>
+          <span class="weather-chip">☀️ 27°C</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <label class="btn btn-sm btn-primary">🖼️ Chọn ảnh nền<input type="file" accept="image/*" style="display:none;" onchange="handleHeaderBgUpload(event)" /></label>
+        <button type="button" class="btn btn-sm" onclick="resetHeaderBg()">↺ Sen Tháp Mười</button>
+      </div>
+    </div>
+
+    <!-- 4. COLLAPSIBLE APP BACKGROUND COLOR -->
+    <div class="card">
+      <div class="collapse-head" onclick="toggleCard('bgBody','bgToggleBtn')">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:15px;">Màu nền ứng dụng</strong>
+          <span id="bgCurDot" class="color-dot" style="background:#f0f2f5;"></span>
+          <span id="bgCurName" class="pill">Xám WP</span>
+        </div>
+        <button type="button" id="bgToggleBtn" class="btn btn-sm">Mở ▾</button>
+      </div>
+      <div id="bgBody" class="collapse-body hidden">
+        <div id="bgSwatchGrid" class="swatch-grid"></div>
+        <div class="btn-row" style="margin-top:6px;">
+          <label class="btn btn-sm">🎨 Màu tự do <input type="color" id="bgColorPicker" value="#f0f2f5" style="width:24px;height:20px;border:none;padding:0;background:none;" oninput="setAppBg(this.value,'Tùy chỉnh')" /></label>
+          <button type="button" class="btn btn-sm" onclick="setAppBg('#f0f2f5','Xám WP')">↺ Mặc định</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. OTA UPDATE VIA GOOGLE DRIVE -->
+    <div class="card">
+      <div class="card-title">
+        <span>Cập nhật ứng dụng (OTA Google Drive)</span>
+        <span class="pill online">v1.0.18</span>
+      </div>
+      <div id="otaStatusBox" class="card-sub">Sẵn sàng kiểm tra phiên bản mới từ Google Drive của tác giả.</div>
+      <div id="otaNotesBox" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:8px;font-size:12.5px;margin-bottom:8px;white-space:pre-line;"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary btn-sm" onclick="checkOtaUpdate(true)">🔄 Kiểm tra cập nhật</button>
+        <a id="otaDownloadBtn" class="btn btn-accent btn-sm" style="display:none;" target="_blank" rel="noopener">⬇️ Tải APK mới</a>
+        <label class="cat-chip"><input type="checkbox" id="otaAutoCheck" checked onchange="saveOtaPrefs()" /> Tự kiểm tra</label>
+      </div>
+    </div>
+
+    <!-- 6. ADMIN: GOOGLE DRIVE DATABASE & OTA PUBLISHER -->
+    <div class="card admin-only">
+      <div class="card-title">
+        <span>☁️ CSDL Google Drive &amp; Quản trị OTA (Admin)</span>
+      </div>
+      <div class="fld">
+        <label class="fld-lbl">Email Google Drive Admin</label>
+        <input type="text" id="otaAdminEmail" placeholder="phamvin...@gmail.com" />
+      </div>
+      <div class="fld">
+        <label class="fld-lbl">Google Apps Script Web App URL (/exec)</label>
+        <input type="url" id="otaScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-accent btn-sm" onclick="initDriveDatabase()">⚡ Tự tạo CSDL trên Drive</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="backupToDrive()">☁️ Sao lưu lên Drive</button>
+        <button type="button" class="btn btn-sm" onclick="restoreFromDrive()">📥 Khôi phục từ Drive</button>
+      </div>
+      <div id="driveLinksBox" class="card-sub"></div>
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0;" />
+      <div style="font-weight:700;font-size:13px;margin-bottom:6px;">🚀 Phát hành bản cập nhật OTA mới</div>
+      <div class="row-2">
+        <div><label class="fld-lbl">Phiên bản mới</label><input type="text" id="pubOtaVer" value="1.0.19" /></div>
+        <div><label class="fld-lbl">Link / File ID APK Drive</label><input type="text" id="pubOtaUrl" placeholder="https://drive.google.com/file/d/..." /></div>
+      </div>
+      <div class="fld"><label class="fld-lbl">Ghi chú cập nhật</label><textarea id="pubOtaNotes" rows="2" placeholder="Mô tả các tính năng mới..."></textarea></div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="publishOtaRelease()">🚀 Xuất bản OTA lên Drive</button>
+        <button type="button" class="btn btn-sm" onclick="copyText(GAS_SCRIPT_TEXT, 'Đã sao chép mã Google Apps Script!')">📋 Sao chép mã Apps Script</button>
+        <a class="btn btn-sm" href="https://script.google.com" target="_blank" rel="noopener">↗ Mở Apps Script</a>
+      </div>
+    </div>
+
+    <!-- 7. ADMIN: MARQUEE & MARQUEE COLOR -->
+    <div class="card admin-only">
+      <div class="card-title"><span>📢 Chạy chữ cuối app &amp; Màu chữ chạy (Admin)</span></div>
+      <div class="fld">
+        <label class="cat-chip"><input type="checkbox" id="mqEnabled" checked onchange="saveMarqueeSettings()" /> Bật thanh chữ chạy cuối app</label>
+      </div>
+      <div class="fld">
+        <label class="fld-lbl">Nội dung chữ chạy</label>
+        <input type="text" id="mqText" oninput="saveMarqueeSettings()" />
+      </div>
+      <div class="fld">
+        <label class="fld-lbl">Màu chữ chạy</label>
+        <div id="mqColorSwatches" class="swatch-grid"></div>
+        <div class="btn-row">
+          <label class="btn btn-sm">🎨 Màu tự do <input type="color" id="mqColorPicker" value="#1e293b" style="width:24px;height:20px;border:none;padding:0;background:none;" oninput="setMarqueeColor(this.value)" /></label>
+          <button type="button" class="btn btn-sm" onclick="setMarqueeColor('auto')">↺ Tự động</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. ADMIN: EDIT APP CONTENT -->
+    <div class="card admin-only">
+      <div class="card-title"><span>📝 Chỉnh sửa nội dung ứng dụng (Admin)</span></div>
+      <div class="fld"><label class="fld-lbl">Tiêu đề thanh Header</label><input type="text" id="edHdrTitle" /></div>
+      <div class="fld"><label class="fld-lbl">Địa điểm thời tiết</label><input type="text" id="edWeatherLabel" /></div>
+      <div class="fld"><label class="fld-lbl">Tiêu đề khung soạn tin Liên hệ</label><input type="text" id="edComposerTitle" /></div>
+      <div class="fld"><label class="fld-lbl">Bản quyền chân trang (Dòng 1)</label><input type="text" id="edFooter1" /></div>
+      <div class="fld"><label class="fld-lbl">Bản quyền chân trang (Dòng 2)</label><input type="text" id="edFooter2" /></div>
+      <div class="fld"><label class="fld-lbl">Tiêu đề Lịch sử phát triển</label><input type="text" id="edLogTitle" /></div>
+      <div class="fld"><label class="fld-lbl">Nội dung Lịch sử phát triển</label><textarea id="edLogBody" rows="4"></textarea></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveAppTexts()">💾 Lưu nội dung</button>
+        <button type="button" class="btn btn-sm" onclick="resetAppTexts()">↺ Khôi phục mặc định</button>
+      </div>
+    </div>
+
+    <!-- 9. ADMIN: LOCAL JSON BACKUP / RESTORE -->
+    <div class="card admin-only">
+      <div class="card-title"><span>💾 Sao lưu &amp; Khôi phục CSDL JSON cục bộ</span></div>
+      <div class="card-sub">Xuất hoặc nhập trực tiếp tệp <code>lkptm_database.json</code> (đã lọc bỏ mật khẩu bảo mật).</div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary btn-sm" onclick="exportLocalJson()">⬇️ Xuất lkptm_database.json</button>
+        <label class="btn btn-sm">📂 Nạp file JSON<input type="file" accept=".json,application/json" style="display:none;" onchange="importLocalJson(event)" /></label>
+      </div>
+    </div>
+
+    <!-- 10. CHANGELOG -->
+    <div class="card">
+      <div class="card-title">
+        <span id="changelogTitleEl">Lịch sử phát triển (v1.0.18)</span>
+        <button type="button" class="btn btn-sm admin-only" onclick="focusChangelogEditor()">✏️ Sửa</button>
+      </div>
+      <div id="changelogBodyEl" style="font-size:12.5px;color:#334155;white-space:pre-line;"></div>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    <div id="footerLine1" style="font-weight:700;">Copyright © Mr. Nghi - Linh Kiện Pin Tháp Mười</div>
+    <div id="footerLine2">Website: linhkienpinthapmuoi.io.vn • Hotline: 0937915712</div>
+  </footer>
+</main>
+
+<!-- MARQUEE BAR -->
+<div id="marqueeBar" class="marquee-bar">
+  <div id="marqueeTrack" class="marquee-track"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" data-tab="tab-editor" onclick="switchMainTab('tab-editor', this)">
+    <span class="n-ic">📝</span><span>Trình sửa SP</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="tab-list" onclick="switchMainTab('tab-list', this)">
+    <span class="n-ic">📦</span><span id="navListLabel">Danh sách (0)</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="tab-contact" onclick="switchMainTab('tab-contact', this)">
+    <span class="n-ic">📞</span><span>Liên hệ</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="tab-settings" onclick="switchMainTab('tab-settings', this)">
+    <span id="navGearIcon" class="n-ic">⚙️</span><span>Cài đặt</span>
+  </button>
+</nav>
+
+<!-- MODAL: ADMIN PIN -->
+<div id="pinModal" class="modal-bg">
+  <div class="modal-box">
+    <div class="card-title"><span>🔐 Mở khóa Quản trị (Admin)</span></div>
+    <p class="card-sub">Nhập mã PIN Admin (mặc định: <b>123456</b>)</p>
+    <div class="fld"><input type="password" id="pinInput" inputmode="numeric" placeholder="Nhập mã PIN..." /></div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" onclick="verifyAdminPin()">Mở khóa</button>
+      <button type="button" class="btn" onclick="closeModal('pinModal')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PRODUCT PREVIEW -->
+<div id="previewModal" class="modal-bg">
+  <div class="modal-box">
+    <div class="card-title">
+      <span>👁️ Xem trước sản phẩm</span>
+      <button type="button" class="btn btn-sm" onclick="closeModal('previewModal')">Đóng</button>
+    </div>
+    <div id="previewContent"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const APP_VERSION = "1.0.18";
+const STORAGE_KEY = "lkptm_full_csdl_v1018";
+const ADMIN_PIN_DEFAULT = "123456";
+const ADMIN_TIMEOUT_MS = 30 * 60 * 1000;
+
+const INIT_DB = {"schemaVersion": "1.0.18", "exportedAt": "2026-12-19T21:45:00+07:00", "owner": "Mr. Nghi - Linh Kiện Pin Tháp Mười", "website": "https://linhkienpinthapmuoi.io.vn", "config": {"appVersion": "1.0.18", "packageId": "vn.io.linhkienpinthapmuoi.app", "appBgColor": "#f0f2f5", "appBgName": "Xám WP", "headerBgMode": "default", "marquee": {"enabled": true, "text": "Linh Kiện Pin Tháp Mười • Chuyên Pin 18650, 21700, 33140 & Đèn Solar • Hotline: 0937915712 • Zalo: 0332486993 • linhkienpinthapmuoi.io.vn", "speed": 26, "color": "auto"}, "contact": {"storeName": "Linh Kiện Pin Tháp Mười", "subtitle": "Phụ trách: Mr. Nghi • Chuyên Pin 18650, 21700, 33140 & Solar", "phone": "0937915712", "zalo": "0332486993", "website": "https://linhkienpinthapmuoi.io.vn", "address": "Số 1756/Tk Ấp 3, Tân Kiều, Tháp Mười, Đồng Tháp", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Solar+Ng%E1%BB%8Dc+Gi%C3%A0u+1756%2FTk+%E1%BA%A4p+3+T%C3%A2n+Ki%E1%BB%81u+Th%C3%A1p+M%C6%B0%E1%BB%9Di+%C4%90%E1%BB%93ng+Th%C3%A1p", "hours": "07:30 – 20:00 hàng ngày"}, "texts": {"headerTitle": "QUẢN LÝ & THÊM SẢN PHẨM", "weatherLabel": "Tháp Mười", "composerTitle": "Soạn nhanh tin nhắn hỗ trợ / báo giá", "footerLine1": "Copyright © Mr. Nghi - Linh Kiện Pin Tháp Mười", "footerLine2": "Website: linhkienpinthapmuoi.io.vn • Hotline: 0937915712", "changelogTitle": "Lịch sử phát triển (v1.0.18)", "changelogBody": "• Đồng bộ 2 chiều WooCommerce phân trang đủ sản phẩm (Tấm pin Longi...)\n• Chuẩn hóa ký tự & trên danh mục và sản phẩm\n• Cập nhật OTA & tự tạo CSDL trên Google Drive cho Admin\n• Tùy chỉnh màu chữ chạy, màu nền thu gọn, thanh tiêu đề trong suốt\n• 6 nút Liên hệ mở thẳng Gọi / Zalo / Website / Maps / Chia sẻ"}, "ota": {"scriptUrl": "", "adminEmail": "phamvin", "autoCheck": true, "folderName": "LKPTM_Database_Admin", "sheetName": "LKPTM_SanPham_DB"}, "api": {"url": "https://linhkienpinthapmuoi.io.vn", "ck": "", "cs": "", "wpUser": "", "wpAppPass": "", "detectedVersion": "wc/v3"}}, "categories": [{"id": 101, "name": "Pin Lithium", "slug": "pin-lithium", "parent": 0, "count": 3}, {"id": 102, "name": "Pin 18650", "slug": "pin-18650", "parent": 101, "count": 1}, {"id": 103, "name": "Pin 21700", "slug": "pin-21700", "parent": 101, "count": 1}, {"id": 104, "name": "Pin 33140", "slug": "pin-33140", "parent": 101, "count": 1}, {"id": 105, "name": "Tấm pin năng lượng mặt trời", "slug": "tam-pin-nang-luong-mat-troi", "parent": 0, "count": 2}, {"id": 106, "name": "Tấm pin Longi", "slug": "tam-pin-longi", "parent": 105, "count": 2}, {"id": 107, "name": "Đèn năng lượng mặt trời", "slug": "den-nang-luong-mat-troi", "parent": 0, "count": 1}, {"id": 108, "name": "Sạc & phụ kiện pin", "slug": "sac-phu-kien-pin", "parent": 0, "count": 1}, {"id": 109, "name": "Vỏ pin & kẽm hàn", "slug": "vo-pin-kem-han", "parent": 0, "count": 1}, {"id": 110, "name": "Vỏ pin & khung đế", "slug": "vo-pin-khung-de", "parent": 0, "count": 1}, {"id": 111, "name": "Mạch bảo vệ BMS", "slug": "mach-bao-ve-bms", "parent": 0, "count": 0}], "products": [{"id": 1001, "wcId": null, "name": "Tấm pin Longi 550W Hi-MO 5 Mono Half-Cell", "slug": "tam-pin-longi-550w-himo5", "status": "publish", "type": "simple", "sku": "LONGI-550W-H5", "regular_price": "2650000", "sale_price": "2490000", "manage_stock": true, "stock_quantity": 18, "stock_status": "instock", "weight": "27.5", "dimensions": {"length": "2256", "width": "1133", "height": "35"}, "categories": [105, 106], "category_names": ["Tấm pin năng lượng mặt trời", "Tấm pin Longi"], "tags": ["Longi", "550W", "Mono", "Solar"], "short_description": "Tấm pin năng lượng mặt trời Longi 550W hiệu suất cao, khung nhôm chịu lực, bảo hành hiệu suất 25 năm.", "description": "<h3>Thông số kỹ thuật Tấm pin Longi 550W</h3><ul><li>Công suất cực đại (Pmax): 550Wp</li><li>Hiệu suất module: 21.3%</li><li>Điện áp hở mạch (Voc): 49.8V</li><li>Dòng ngắn mạch (Isc): 13.98A</li><li>Kích thước: 2256 × 1133 × 35 mm</li></ul>", "attributes": [{"name": "Công suất", "options": "550W"}, {"name": "Công nghệ Cell", "options": "Mono PERC Half-Cell"}, {"name": "Bảo hành", "options": "12 năm vật lý / 25 năm hiệu suất"}], "youtube_url": "", "featured_image": "", "gallery_images": [], "upsell_skus": "LONGI-580W-H6", "cross_sell_skus": "", "purchase_note": "Hỗ trợ giao chành xe khu vực Đồng Tháp và các tỉnh lân cận.", "menu_order": 1, "reviews_allowed": true, "seo_title": "Tấm pin Longi 550W Hi-MO 5 chính hãng | Linh Kiện Pin Tháp Mười", "seo_description": "Cung cấp tấm pin mặt trời Longi 550W chính hãng giá tốt tại Tháp Mười, Đồng Tháp.", "updatedAt": "2026-12-19T21:45:00+07:00"}, {"id": 1002, "wcId": null, "name": "Tấm pin Longi 580W Hi-MO 6 Explorer Hai Mặt Kính", "slug": "tam-pin-longi-580w-himo6", "status": "publish", "type": "simple", "sku": "LONGI-580W-H6", "regular_price": "2850000", "sale_price": "2690000", "manage_stock": true, "stock_quantity": 12, "stock_status": "instock", "weight": "28.2", "dimensions": {"length": "2278", "width": "1134", "height": "30"}, "categories": [105, 106], "category_names": ["Tấm pin năng lượng mặt trời", "Tấm pin Longi"], "tags": ["Longi", "580W", "Hi-MO 6", "Solar"], "short_description": "Tấm pin Longi Hi-MO 6 công nghệ HPBC 580W tối ưu hấp thụ ánh sáng yếu, độ suy hao thấp.", "description": "<h3>Thông số kỹ thuật Tấm pin Longi 580W Hi-MO 6</h3><ul><li>Công suất cực đại: 580Wp</li><li>Hiệu suất module: 22.5%</li><li>Công nghệ: HPBC thế hệ mới</li></ul>", "attributes": [{"name": "Công suất", "options": "580W"}, {"name": "Công nghệ Cell", "options": "HPBC"}], "youtube_url": "", "featured_image": "", "gallery_images": [], "upsell_skus": "", "cross_sell_skus": "", "purchase_note": "", "menu_order": 2, "reviews_allowed": true, "seo_title": "Tấm pin Longi 580W Hi-MO 6 | Linh Kiện Pin Tháp Mười", "seo_description": "Tấm pin năng lượng mặt trời Longi 580W Hi-MO 6 tại Linh Kiện Pin Tháp Mười.", "updatedAt": "2026-12-19T21:45:00+07:00"}, {"id": 1003, "wcId": null, "name": "Cell Pin Lithium 18650 Eve 25P 2500mAh Xả Cao 20A", "slug": "pin-18650-eve-25p-2500mah", "status": "publish", "type": "simple", "sku": "PIN-18650-EVE25P", "regular_price": "42000", "sale_price": "38000", "manage_stock": true, "stock_quantity": 240, "stock_status": "instock", "weight": "0.045", "dimensions": {"length": "65", "width": "18", "height": "18"}, "categories": [101, 102], "category_names": ["Pin Lithium", "Pin 18650"], "tags": ["18650", "EVE", "Xả cao"], "short_description": "Cell pin 18650 EVE 25P nội trở thấp ~13mΩ, chuyên đóng khối pin máy khoan, máy bắn vít.", "description": "<h3>Thông số Cell Pin 18650 EVE 25P</h3><ul><li>Điện áp danh định: 3.6V (sạc đầy 4.2V)</li><li>Dung lượng: 2500mAh</li><li>Dòng xả liên tục: 20A</li></ul>", "attributes": [{"name": "Dung lượng", "options": "2500mAh"}, {"name": "Dòng xả", "options": "20A"}], "youtube_url": "", "featured_image": "", "gallery_images": [], "upsell_skus": "", "cross_sell_skus": "VO-PIN-10CELL-MAKITA", "purchase_note": "Bao đo nội trở cân áp trước khi gửi.", "menu_order": 3, "reviews_allowed": true, "seo_title": "Pin 18650 EVE 25P xả cao 20A | Linh Kiện Pin Tháp Mười", "seo_description": "Cell pin 18650 EVE 25P chính hãng nội trở đều cho máy công cụ.", "updatedAt": "2026-12-19T21:45:00+07:00"}, {"id": 1004, "wcId": null, "name": "Cell Pin 21700 Lishen 4000mAh Xả Cao 35A", "slug": "pin-21700-lishen-4000mah", "status": "publish", "type": "simple", "sku": "PIN-21700-LS40", "regular_price": "65000", "sale_price": "59000", "manage_stock": true, "stock_quantity": 150, "stock_status": "instock", "weight": "0.069", "dimensions": {"length": "70", "width": "21", "height": "21"}, "categories": [101, 103], "category_names": ["Pin Lithium", "Pin 21700"], "tags": ["21700", "Lishen", "4000mAh"], "short_description": "Cell pin 21700 Lishen 4000mAh dòng xả mạnh, chuyên đóng pin máy mài, máy cắt cỏ, xe điện.", "description": "<h3>Thông số Cell Pin 21700 Lishen</h3><ul><li>Dung lượng: 4000mAh</li><li>Dòng xả tối đa: 35A</li><li>Nội trở: 10–12 mΩ</li></ul>", "attributes": [{"name": "Dung lượng", "options": "4000mAh"}, {"name": "Dòng xả", "options": "35A"}], "youtube_url": "", "featured_image": "", "gallery_images": [], "upsell_skus": "", "cross_sell_skus": "", "purchase_note": "", "menu_order": 4, "reviews_allowed": true, "seo_title": "Pin 21700 Lishen 4000mAh | Linh Kiện Pin Tháp Mười", "seo_description": "Pin 21700 Lishen 4000mAh xả cao giá tốt.", "updatedAt": "2026-12-19T21:45:00+07:00"}, {"id": 1005, "wcId": null, "name": "Cell Pin LiFePO4 33140 15Ah 3.2V Chuyên Đèn Solar & Lưu Trữ", "slug": "pin-lifepo4-33140-15ah", "status": "publish", "type": "simple", "sku": "PIN-33140-15AH", "regular_price": "85000", "sale_price": "78000", "manage_stock": true, "stock_quantity": 180, "stock_status": "instock", "weight": "0.265", "dimensions": {"length": "140", "width": "33", "height": "33"}, "categories": [101, 104], "category_names": ["Pin Lithium", "Pin 33140"], "tags": ["33140", "LiFePO4", "15Ah", "Solar"], "short_description": "Pin sắt phốt phát 33140 3.2V 15Ah chu kỳ nạp xả trên 2000 lần, an toàn chống cháy nổ.", "description": "<h3>Thông số Cell Pin 33140 15Ah</h3><ul><li>Loại pin: LiFePO4 3.2V</li><li>Dung lượng thực: 15Ah</li><li>Tuổi thọ: >2000 chu kỳ</li></ul>", "attributes": [{"name": "Điện áp", "options": "3.2V"}, {"name": "Dung lượng", "options": "15Ah"}], "youtube_url": "", "featured_image": "", "gallery_images": [], "upsell_skus": "", "cross_sell_skus": "", "purchase_note": "", "menu_order": 5, "reviews_allowed": true, "seo_title": "Pin LiFePO4 33140 15Ah 3.2V | Linh Kiện Pin Tháp Mười", "seo_description": "Cell pin sắt 33140 15Ah cho đèn năng lượng mặt trời và hệ lưu trữ.", "updatedAt": "2026-12-19T21:45:00+07:00"}, {"id": 1006, "wcId": null, "name": "Bộ Sạc Pin 21V 2A Đèn Báo Tự Ngắt Chuẩn Chân DC 5.5×2.5mm", "slug": "bo-sac-pin-21v-2a-tu-ngat", "status": "publish", "type": "simple", "sku": "SAC-21V-2A-DC", "regular_price": "95000", "sale_price": "85000", "manage_stock": true, "stock_quantity": 45, "stock_status": "instock", "weight": "0.18", "dimensions": {"length": "115", "width": "52", "height": "32"}, "categories": [108], "category_names": ["Sạc & phụ kiện pin"], "tags": ["Sạc 21V", "Adapter", "Phụ kiện pin"], "short_description": "Sạc 21V dòng chuẩn 2A cho khối pin 5S, báo đèn đỏ khi sạc và chuyển xanh tự ngắt khi đầy.", "description": "<h3>Thông số Bộ Sạc 21V 2A</h3><ul><li>Ngõ vào: 100-240V AC 50/60Hz</li><li>Ngõ ra: 21V DC - 2A</li><li>Jack cắm: 5.5×2.5mm thông dụng</li></ul>", "attributes": [{"name": "Điện áp ra", "options": "21V - 2A"}], "youtube_url": "", "featured_image": "", "gallery_images": [], "upsell_skus": "", "cross_sell_skus": "", "purchase_note": "", "menu_order": 6, "reviews_allowed": true, "seo_title": "Bộ sạc pin 21V 2A tự ngắt | Linh Kiện Pin Tháp Mười", "seo_description": "Sạc pin 5S 21V 2A có đèn báo tự ngắt an toàn.", "updatedAt": "2026-12-19T21:45:00+07:00"}, {"id": 1007, "wcId": null, "name": "Kẽm Hàn Pin Niken Nguyên Chất 0.15mm × 8mm (Cuộn 1kg)", "slug": "kem-han-pin-niken-015x8mm", "status": "publish", "type": "simple", "sku": "KEM-NI-015-8", "regular_price": "260000", "sale_price": "240000", "manage_stock": true, "stock_quantity": 22, "stock_status": "instock", "weight": "1.0", "dimensions": {"length": "140", "width": "140", "height": "25"}, "categories": [109], "category_names": ["Vỏ pin & kẽm hàn"], "tags": ["Kẽm hàn", "Niken", "Đóng pin"], "short_description": "Kẽm hàn cell pin 0.15mm bản 8mm ăn mối hàn đẹp, dẫn dòng tốt, chống rỉ sét.", "description": "<h3>Thông số Kẽm Hàn Pin</h3><ul><li>Độ dày: 0.15mm</li><li>Bản rộng: 8mm</li><li>Quy cách: Cuộn 1kg</li></ul>", "attributes": [{"name": "Kích thước", "options": "0.15mm × 8mm"}], "youtube_url": "", "featured_image": "", "gallery_images": [], "upsell_skus": "", "cross_sell_skus": "", "purchase_note": "", "menu_order": 7, "reviews_allowed": true, "seo_title": "Kẽm hàn pin 0.15x8mm | Linh Kiện Pin Tháp Mười", "seo_description": "Kẽm hàn cell pin 18650, 21700, 33140 dễ ăn mối hàn.", "updatedAt": "2026-12-19T21:45:00+07:00"}, {"id": 1008, "wcId": null, "name": "Bộ Vỏ Pin 10 Cell Makita + Khung Đế + Mạch 3 Mosfet", "slug": "vo-pin-10-cell-makita-khung-de", "status": "publish", "type": "simple", "sku": "VO-PIN-10CELL-MAKITA", "regular_price": "115000", "sale_price": "98000", "manage_stock": true, "stock_quantity": 60, "stock_status": "instock", "weight": "0.24", "dimensions": {"length": "118", "width": "76", "height": "66"}, "categories": [110], "category_names": ["Vỏ pin & khung đế"], "tags": ["Vỏ pin", "Khung đế", "Makita 10 cell"], "short_description": "Bộ vỏ nhựa ABS chống va đập, kèm khung giữ cell 18650, kẽm đôi, lò xo, ốc vít và mạch 3 Mosfet.", "description": "<h3>Trọn bộ Vỏ Pin 10 Cell Makita</h3><ul><li>Chất liệu: Nhựa ABS dày chịu lực</li><li>Tương thích: Chân pin phổ thông Makita 4cm</li><li>Phụ kiện kèm theo: Khung đế, kẽm hàn, mạch bảo vệ 5S 3 Mosfet</li></ul>", "attributes": [{"name": "Số cell hỗ trợ", "options": "10 cell 18650 (5S2P)"}], "youtube_url": "", "featured_image": "", "gallery_images": [], "upsell_skus": "", "cross_sell_skus": "PIN-18650-EVE25P", "purchase_note": "", "menu_order": 8, "reviews_allowed": true, "seo_title": "Vỏ pin 10 cell Makita kèm khung đế | Linh Kiện Pin Tháp Mười", "seo_description": "Bộ vỏ pin 10 cell chân phổ thông đầy đủ khung đế và mạch bảo vệ.", "updatedAt": "2026-12-19T21:45:00+07:00"}, {"id": 1009, "wcId": null, "name": "Đèn Đường Năng Lượng Mặt Trời Kiwi V24 Công Suất Cao", "slug": "den-duong-solar-kiwi-v24", "status": "publish", "type": "simple", "sku": "SOLAR-KIWI-V24", "regular_price": "1350000", "sale_price": "1250000", "manage_stock": true, "stock_quantity": 14, "stock_status": "instock", "weight": "4.2", "dimensions": {"length": "520", "width": "240", "height": "75"}, "categories": [107], "category_names": ["Đèn năng lượng mặt trời"], "tags": ["Đèn Solar", "Kiwi V24", "Chiếu sáng"], "short_description": "Đèn đường năng lượng mặt trời Kiwi V24 vỏ nhôm đúc tản nhiệt, chuẩn chống nước IP67, có remote hồng ngoại.", "description": "<h3>Đặc điểm Đèn Solar Kiwi V24</h3><ul><li>Chuẩn chống nước: IP67 ngoài trời</li><li>Pin lưu trữ LiFePO4 dung lượng lớn</li><li>Tự động bật khi trời tối, tắt khi trời sáng, hỗ trợ hẹn giờ qua Remote IR</li></ul>", "attributes": [{"name": "Chống nước", "options": "IP67"}, {"name": "Điều khiển", "options": "Cảm biến ánh sáng + Remote IR"}], "youtube_url": "", "featured_image": "", "gallery_images": [], "upsell_skus": "", "cross_sell_skus": "", "purchase_note": "Bảo hành chính hãng tại Solar Ngọc Giàu - Linh Kiện Pin Tháp Mười.", "menu_order": 9, "reviews_allowed": true, "seo_title": "Đèn đường năng lượng mặt trời Kiwi V24 | Solar Ngọc Giàu", "seo_description": "Đèn solar Kiwi V24 chống nước IP67, lắp đặt và bảo hành tận nơi tại Tháp Mười, Đồng Tháp.", "updatedAt": "2026-12-19T21:45:00+07:00"}]};
+const GAS_SCRIPT_TEXT = "/**\n * GOOGLE APPS SCRIPT - CSDL & OTA GOOGLE DRIVE CHO ADMIN\n * Ứng dụng: Quản Lý & Thêm Sản Phẩm (v1.0.18)\n * Tác giả: Copyright © Mr. Nghi - Linh Kiện Pin Tháp Mười\n * Website: https://linhkienpinthapmuoi.io.vn\n *\n * HƯỚNG DẪN TRIỂN KHAI:\n * 1. Vào https://script.google.com -> Dự án mới -> Dán toàn bộ mã này.\n * 2. Bấm Triển khai (Deploy) -> Tùy chọn triển khai mới -> Ứng dụng web (Web app).\n * 3. Thực thi dưới dạng: Tôi (Me) | Người có quyền truy cập: Bất kỳ ai (Anyone).\n * 4. Sao chép URL Web App (/exec) và dán vào mục Admin -> CSDL Google Drive trong ứng dụng.\n */\n\nconst FOLDER_NAME = \"LKPTM_Database_Admin\";\nconst DB_JSON_NAME = \"lkptm_database.json\";\nconst OTA_JSON_NAME = \"ota_release.json\";\nconst SHEET_NAME = \"LKPTM_SanPham_DB\";\n\nfunction jsonOut(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction getOrCreateFolder() {\n  const it = DriveApp.getFoldersByName(FOLDER_NAME);\n  return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);\n}\n\nfunction getOrCreateJsonFile(folder, filename, defaultObj) {\n  const it = folder.getFilesByName(filename);\n  if (it.hasNext()) return it.next();\n  return folder.createFile(filename, JSON.stringify(defaultObj, null, 2), MimeType.PLAIN_TEXT);\n}\n\nfunction getOrCreateSheet(folder) {\n  const it = folder.getFilesByName(SHEET_NAME);\n  let ss;\n  if (it.hasNext()) {\n    ss = SpreadsheetApp.openById(it.next().getId());\n  } else {\n    ss = SpreadsheetApp.create(SHEET_NAME);\n    const file = DriveApp.getFileById(ss.getId());\n    folder.addFile(file);\n    try { DriveApp.getRootFolder().removeFile(file); } catch (e) {}\n  }\n  ensureSheetHeaders(ss);\n  return ss;\n}\n\nfunction ensureSheetHeaders(ss) {\n  const specs = {\n    \"SanPham\": [\"ID\", \"WC_ID\", \"Ten_San_Pham\", \"SKU\", \"Trang_Thai\", \"Danh_Muc\", \"Gia_Thuong\", \"Gia_KM\", \"Ton_Kho\", \"Tinh_Trang_Kho\", \"Cap_Nhat\"],\n    \"DanhMuc\": [\"ID\", \"Ten_Danh_Muc\", \"Slug\", \"ID_Cha\", \"So_SP\"],\n    \"OTA_Releases\": [\"Version\", \"Ngay_Phat_Hanh\", \"Link_APK_Drive\", \"Ghi_Chu\"],\n    \"NhatKyDongBo\": [\"Thoi_Gian\", \"Hanh_Dong\", \"Trang_Thai\", \"Chi_Tiet\"]\n  };\n  Object.keys(specs).forEach(function(name) {\n    let sh = ss.getSheetByName(name);\n    if (!sh) sh = ss.insertSheet(name);\n    if (sh.getLastRow() === 0) {\n      sh.appendRow(specs[name]);\n      sh.getRange(1, 1, 1, specs[name].length).setFontWeight(\"bold\").setBackground(\"#125B7A\").setFontColor(\"#FFFFFF\");\n    }\n  });\n  const defaultSheet = ss.getSheetByName(\"Sheet1\") || ss.getSheetByName(\"Trang tính1\");\n  if (defaultSheet && ss.getSheets().length > 1 && defaultSheet.getLastRow() === 0) {\n    ss.deleteSheet(defaultSheet);\n  }\n}\n\nfunction syncDataToSheet(ss, payload) {\n  ensureSheetHeaders(ss);\n  const products = Array.isArray(payload.products) ? payload.products : [];\n  const categories = Array.isArray(payload.categories) ? payload.categories : [];\n\n  const shP = ss.getSheetByName(\"SanPham\");\n  if (shP.getLastRow() > 1) shP.getRange(2, 1, shP.getLastRow() - 1, 11).clearContent();\n  if (products.length) {\n    const rows = products.map(function(p) {\n      return [\n        p.id || \"\", p.wcId || \"\", p.name || \"\", p.sku || \"\", p.status || \"publish\",\n        Array.isArray(p.category_names) ? p.category_names.join(\" | \") : \"\",\n        p.regular_price || \"\", p.sale_price || \"\",\n        p.stock_quantity != null ? p.stock_quantity : \"\", p.stock_status || \"instock\",\n        p.updatedAt || new Date().toISOString()\n      ];\n    });\n    shP.getRange(2, 1, rows.length, 11).setValues(rows);\n  }\n\n  const shC = ss.getSheetByName(\"DanhMuc\");\n  if (shC.getLastRow() > 1) shC.getRange(2, 1, shC.getLastRow() - 1, 5).clearContent();\n  if (categories.length) {\n    const crows = categories.map(function(c) {\n      return [c.id || \"\", c.name || \"\", c.slug || \"\", c.parent || 0, c.count || 0];\n    });\n    shC.getRange(2, 1, crows.length, 5).setValues(crows);\n  }\n\n  const shL = ss.getSheetByName(\"NhatKyDongBo\");\n  shL.appendRow([new Date().toISOString(), \"BACKUP_FROM_APP\", \"OK\", \"Đã đồng bộ \" + products.length + \" sản phẩm, \" + categories.length + \" danh mục\"]);\n}\n\nfunction doGet(e) {\n  try {\n    const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : \"check_ota\";\n    const folder = getOrCreateFolder();\n\n    if (action === \"check_ota\") {\n      const f = getOrCreateJsonFile(folder, OTA_JSON_NAME, {\n        version: \"1.0.18\",\n        releaseDate: Utilities.formatDate(new Date(), \"GMT+7\", \"yyyy-MM-dd\"),\n        apkDriveUrl: \"\",\n        notes: \"Phiên bản hiện hành 1.0.18 - Linh Kiện Pin Tháp Mười.\"\n      });\n      const data = JSON.parse(f.getBlob().getDataAsString(\"UTF-8\") || \"{}\");\n      return jsonOut({ ok: true, ota: data });\n    }\n\n    if (action === \"restore_db\") {\n      const f = getOrCreateJsonFile(folder, DB_JSON_NAME, { products: [], categories: [], config: {} });\n      const data = JSON.parse(f.getBlob().getDataAsString(\"UTF-8\") || \"{}\");\n      return jsonOut({ ok: true, data: data });\n    }\n\n    if (action === \"init_db\") {\n      const dbFile = getOrCreateJsonFile(folder, DB_JSON_NAME, { schemaVersion: \"1.0.18\", products: [], categories: [], config: {} });\n      const otaFile = getOrCreateJsonFile(folder, OTA_JSON_NAME, { version: \"1.0.18\", releaseDate: Utilities.formatDate(new Date(), \"GMT+7\", \"yyyy-MM-dd\"), apkDriveUrl: \"\", notes: \"Khởi tạo kênh OTA.\" });\n      const ss = getOrCreateSheet(folder);\n      return jsonOut({\n        ok: true,\n        message: \"Đã khởi tạo xong CSDL trên Google Drive!\",\n        folderUrl: folder.getUrl(),\n        sheetUrl: ss.getUrl(),\n        dbFileId: dbFile.getId(),\n        otaFileId: otaFile.getId()\n      });\n    }\n\n    return jsonOut({ ok: false, error: \"Action không hợp lệ: \" + action });\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err) });\n  }\n}\n\nfunction doPost(e) {\n  try {\n    const body = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : \"{}\");\n    const action = body.action || \"\";\n    const folder = getOrCreateFolder();\n\n    if (action === \"init_db\") {\n      const dbFile = getOrCreateJsonFile(folder, DB_JSON_NAME, body.data || { schemaVersion: \"1.0.18\", products: [], categories: [] });\n      const otaFile = getOrCreateJsonFile(folder, OTA_JSON_NAME, {\n        version: body.version || \"1.0.18\",\n        releaseDate: Utilities.formatDate(new Date(), \"GMT+7\", \"yyyy-MM-dd\"),\n        apkDriveUrl: \"\",\n        notes: \"Khởi tạo CSDL & OTA tự động từ Admin.\"\n      });\n      const ss = getOrCreateSheet(folder);\n      if (body.data) syncDataToSheet(ss, body.data);\n      return jsonOut({\n        ok: true,\n        message: \"Đã tự tạo thư mục, JSON, OTA & Google Sheet thành công!\",\n        folderUrl: folder.getUrl(),\n        sheetUrl: ss.getUrl(),\n        dbFileId: dbFile.getId(),\n        otaFileId: otaFile.getId()\n      });\n    }\n\n    if (action === \"backup_db\") {\n      const payload = body.data || {};\n      payload.syncedAt = new Date().toISOString();\n      const dbFile = getOrCreateJsonFile(folder, DB_JSON_NAME, payload);\n      dbFile.setContent(JSON.stringify(payload, null, 2));\n      const ss = getOrCreateSheet(folder);\n      syncDataToSheet(ss, payload);\n      return jsonOut({\n        ok: true,\n        message: \"Đã sao lưu CSDL lên Drive & Google Sheet!\",\n        sheetUrl: ss.getUrl(),\n        updatedAt: payload.syncedAt\n      });\n    }\n\n    if (action === \"publish_ota\") {\n      const ota = {\n        version: String(body.version || \"1.0.18\").trim(),\n        releaseDate: Utilities.formatDate(new Date(), \"GMT+7\", \"yyyy-MM-dd\"),\n        apkDriveUrl: String(body.apkDriveUrl || \"\").trim(),\n        notes: String(body.notes || \"\").trim(),\n        author: \"Mr. Nghi - Linh Kiện Pin Tháp Mười\"\n      };\n      const otaFile = getOrCreateJsonFile(folder, OTA_JSON_NAME, ota);\n      otaFile.setContent(JSON.stringify(ota, null, 2));\n      const ss = getOrCreateSheet(folder);\n      ss.getSheetByName(\"OTA_Releases\").appendRow([ota.version, ota.releaseDate, ota.apkDriveUrl, ota.notes]);\n      return jsonOut({ ok: true, message: \"Đã xuất bản OTA v\" + ota.version + \" lên Google Drive!\", ota: ota });\n    }\n\n    return jsonOut({ ok: false, error: \"Action POST không hợp lệ: \" + action });\n  } catch (err) {\n    return jsonOut({ ok: false, error: String(err) });\n  }\n}\n";
+const WPCODE_TEXT = "<?php\n/**\n * WPCode Snippet - Linh Kiện Pin Tháp Mười (linhkienpinthapmuoi.io.vn)\n * Hỗ trợ:\n * 1. Mở CORS cho ứng dụng Quản Lý & Thêm Sản Phẩm (APK / Web)\n * 2. Nhận ảnh đại diện (_lkptm_image_base64) & album ảnh (_lkptm_gallery_base64) qua WooCommerce REST API\n */\n\nadd_action('init', function () {\n    if (isset($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], '/wp-json/') !== false) {\n        header('Access-Control-Allow-Origin: *');\n        header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');\n        header('Access-Control-Allow-Headers: Authorization, Content-Type, X-WP-Nonce');\n        if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {\n            status_header(200);\n            exit;\n        }\n    }\n}, 1);\n\nfunction lkptm_upload_base64_image($base64_str, $post_id, $prefix = 'lkptm') {\n    if (empty($base64_str) || strpos($base64_str, 'data:image/') !== 0) return 0;\n    if (!preg_match('/^data:image\\/(\\w+);base64,/', $base64_str, $type)) return 0;\n    $ext = strtolower($type[1]);\n    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'])) $ext = 'jpg';\n    $data = base64_decode(substr($base64_str, strpos($base64_str, ',') + 1));\n    if (!$data) return 0;\n\n    require_once ABSPATH . 'wp-admin/includes/file.php';\n    require_once ABSPATH . 'wp-admin/includes/media.php';\n    require_once ABSPATH . 'wp-admin/includes/image.php';\n\n    $filename = sanitize_file_name($prefix . '-' . $post_id . '-' . time() . '-' . wp_rand(100, 999) . '.' . $ext);\n    $upload = wp_upload_bits($filename, null, $data);\n    if (!empty($upload['error'])) return 0;\n\n    $filetype = wp_check_filetype($upload['file'], null);\n    $attach_id = wp_insert_attachment([\n        'post_mime_type' => $filetype['type'],\n        'post_title'     => preg_replace('/\\.[^.]+$/', '', basename($upload['file'])),\n        'post_content'   => '',\n        'post_status'    => 'inherit'\n    ], $upload['file'], $post_id);\n\n    if (is_wp_error($attach_id) || !$attach_id) return 0;\n    $attach_data = wp_generate_attachment_metadata($attach_id, $upload['file']);\n    wp_update_attachment_metadata($attach_id, $attach_data);\n    return (int) $attach_id;\n}\n\nadd_action('woocommerce_rest_insert_product_object', function ($product, $request, $creating) {\n    $post_id = $product->get_id();\n    if (!$post_id) return;\n\n    $meta_data = $request->get_param('meta_data');\n    if (!is_array($meta_data)) return;\n\n    foreach ($meta_data as $item) {\n        if (!is_array($item) || empty($item['key']) || empty($item['value'])) continue;\n\n        if ($item['key'] === '_lkptm_image_base64') {\n            $aid = lkptm_upload_base64_image($item['value'], $post_id, 'lkptm-main');\n            if ($aid) {\n                set_post_thumbnail($post_id, $aid);\n                delete_post_meta($post_id, '_lkptm_image_base64');\n            }\n        }\n\n        if ($item['key'] === '_lkptm_gallery_base64') {\n            $arr = is_array($item['value']) ? $item['value'] : json_decode($item['value'], true);\n            if (is_array($arr) && !empty($arr)) {\n                $ids = [];\n                foreach ($arr as $idx => $b64) {\n                    $gid = lkptm_upload_base64_image($b64, $post_id, 'lkptm-gal-' . $idx);\n                    if ($gid) $ids[] = $gid;\n                }\n                if (!empty($ids)) {\n                    update_post_meta($post_id, '_product_image_gallery', implode(',', $ids));\n                }\n                delete_post_meta($post_id, '_lkptm_gallery_base64');\n            }\n        }\n    }\n}, 10, 3);\n";
+
+const SYNC_SVG = '<svg class="sync-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
+
+const SEN_THAP_MUOI_BG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320">' +
+  '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b4f6c"/><stop offset="55%" stop-color="#14746f"/><stop offset="100%" stop-color="#0d3b2e"/></linearGradient>' +
+  '<radialGradient id="sun" cx="76%" cy="28%" r="36%"><stop offset="0%" stop-color="#fde68a" stop-opacity="0.85"/><stop offset="100%" stop-color="#fde68a" stop-opacity="0"/></radialGradient></defs>' +
+  '<rect width="900" height="320" fill="url(#sky)"/><rect width="900" height="320" fill="url(#sun)"/>' +
+  '<ellipse cx="170" cy="255" rx="140" ry="38" fill="#1b7a52" opacity="0.9"/><ellipse cx="440" cy="272" rx="185" ry="44" fill="#156b47" opacity="0.92"/><ellipse cx="730" cy="250" rx="165" ry="40" fill="#1e875b" opacity="0.9"/>' +
+  '<g transform="translate(210,205)"><ellipse cx="-32" cy="8" rx="18" ry="36" transform="rotate(-35)" fill="#ec4899"/><ellipse cx="32" cy="8" rx="18" ry="36" transform="rotate(35)" fill="#ec4899"/><ellipse cx="-16" cy="2" rx="18" ry="44" transform="rotate(-15)" fill="#f472b6"/><ellipse cx="16" cy="2" rx="18" ry="44" transform="rotate(15)" fill="#f472b6"/><ellipse cx="0" cy="-2" rx="20" ry="48" fill="#fbcfe8"/></g>' +
+  '<g transform="translate(650,192) scale(1.12)"><ellipse cx="-32" cy="8" rx="18" ry="36" transform="rotate(-35)" fill="#db2777"/><ellipse cx="32" cy="8" rx="18" ry="36" transform="rotate(35)" fill="#db2777"/><ellipse cx="-16" cy="2" rx="18" ry="44" transform="rotate(-15)" fill="#f472b6"/><ellipse cx="16" cy="2" rx="18" ry="44" transform="rotate(15)" fill="#f472b6"/><ellipse cx="0" cy="-2" rx="20" ry="48" fill="#fce7f3"/></g>' +
+  '<g transform="translate(465,222) scale(0.85)"><ellipse cx="-26" cy="8" rx="16" ry="32" transform="rotate(-30)" fill="#ec4899"/><ellipse cx="26" cy="8" rx="16" ry="32" transform="rotate(30)" fill="#ec4899"/><ellipse cx="0" cy="0" rx="18" ry="40" fill="#fbcfe8"/></g>' +
+  '</svg>'
+);
+
+const DEFAULT_ICON_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+  '<rect width="120" height="120" rx="26" fill="#126c94"/>' +
+  '<ellipse cx="60" cy="78" rx="44" ry="15" fill="#1ea86e"/>' +
+  '<ellipse cx="42" cy="56" rx="12" ry="26" transform="rotate(-28 42 56)" fill="#ec4899"/>' +
+  '<ellipse cx="78" cy="56" rx="12" ry="26" transform="rotate(28 78 56)" fill="#ec4899"/>' +
+  '<ellipse cx="60" cy="50" rx="15" ry="31" fill="#fbcfe8"/>' +
+  '<circle cx="60" cy="80" r="15" fill="#fff" stroke="#f59e0b" stroke-width="3"/>' +
+  '<polygon points="62,70 53,81 59,81 57,90 67,79 61,79" fill="#f59e0b"/>' +
+  '</svg>'
+);
+
+const BG_PRESETS = [
+  { name: "Xám WP", color: "#f0f2f5" },
+  { name: "Trắng tinh", color: "#ffffff" },
+  { name: "Xanh sen nhạt", color: "#ecfdf5" },
+  { name: "Xanh dương dịu", color: "#eff6ff" },
+  { name: "Hồng sen phấn", color: "#fdf2f8" },
+  { name: "Kem nắng", color: "#fffbeb" },
+  { name: "Xám bạc", color: "#e2e8f0" },
+  { name: "Tím pastel", color: "#f5f3ff" },
+  { name: "Xanh ngọc", color: "#f0fdfa" },
+  { name: "Tối dịu", color: "#1e293b" },
+  { name: "Đen tuyền", color: "#0f172a" }
+];
+
+const MQ_COLOR_PRESETS = [
+  { name: "Tự động", value: "auto" },
+  { name: "Đỏ", value: "#dc2626" },
+  { name: "Xanh WP", value: "#2271b1" },
+  { name: "Xanh lá", value: "#15803d" },
+  { name: "Vàng", value: "#ca8a04" },
+  { name: "Cam", value: "#ea580c" },
+  { name: "Tím", value: "#7c3aed" },
+  { name: "Trắng", value: "#ffffff" },
+  { name: "Đen", value: "#0f172a" }
+];
+
+let state = null;
+let editingId = null;
+let currentFeaturedImg = "";
+let currentGalleryImgs = [];
+let logoTapCount = 0;
+let logoTapTimer = null;
+let adminLockTimer = null;
+
+function cleanEntities(str) {
+  if (str == null) return "";
+  const ta = document.createElement("textarea");
+  ta.innerHTML = String(str);
+  return ta.value.replace(/\s*&\s*/g, " & ").replace(/\s{2,}/g, " ").trim();
+}
+
+function removeAccents(str) {
+  return String(str || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+}
+
+function formatVnd(val) {
+  const n = Number(val);
+  if (!val || isNaN(n)) return "Liên hệ";
+  return n.toLocaleString("vi-VN") + " ₫";
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function copyText(text, successMsg) {
+  const done = () => showToast(successMsg || "Đã sao chép!");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+
+function fallbackCopy(text, cb) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    ta.setSelectionRange(0, text.length);
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    if (cb) cb();
+  } catch (e) {
+    showToast("Không thể sao chép tự động");
+  }
+}
+
+function sanitizeAllData() {
+  if (!state) return;
+  state.categories = (state.categories || []).map(c => ({
+    ...c,
+    name: cleanEntities(c.name)
+  }));
+  state.products = (state.products || []).map(p => ({
+    ...p,
+    name: cleanEntities(p.name),
+    category_names: (p.category_names || []).map(cleanEntities),
+    tags: (p.tags || []).map(cleanEntities),
+    attributes: (p.attributes || []).map(a => ({ name: cleanEntities(a.name), options: cleanEntities(a.options) }))
+  }));
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = {
+        config: Object.assign({}, INIT_DB.config, parsed.config || {}),
+        categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : JSON.parse(JSON.stringify(INIT_DB.categories)),
+        products: Array.isArray(parsed.products) ? parsed.products : JSON.parse(JSON.stringify(INIT_DB.products)),
+        headerBgCustom: parsed.headerBgCustom || ""
+      };
+      state.config.contact = Object.assign({}, INIT_DB.config.contact, state.config.contact || {});
+      state.config.texts = Object.assign({}, INIT_DB.config.texts, state.config.texts || {});
+      state.config.marquee = Object.assign({}, INIT_DB.config.marquee, state.config.marquee || {});
+      state.config.ota = Object.assign({}, INIT_DB.config.ota, state.config.ota || {});
+      state.config.api = Object.assign({}, INIT_DB.config.api, state.config.api || {});
+    } else {
+      state = {
+        config: JSON.parse(JSON.stringify(INIT_DB.config)),
+        categories: JSON.parse(JSON.stringify(INIT_DB.categories)),
+        products: JSON.parse(JSON.stringify(INIT_DB.products)),
+        headerBgCustom: ""
+      };
+    }
+  } catch (e) {
+    state = {
+      config: JSON.parse(JSON.stringify(INIT_DB.config)),
+      categories: JSON.parse(JSON.stringify(INIT_DB.categories)),
+      products: JSON.parse(JSON.stringify(INIT_DB.products)),
+      headerBgCustom: ""
+    };
+  }
+  sanitizeAllData();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast("Bộ nhớ cục bộ gần đầy, hãy sao lưu Google Drive!");
+  }
+}
+
+/* NAVIGATION + SPINNING GEAR */
+function switchMainTab(tabId, btnEl) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  const target = document.getElementById(tabId);
+  if (target) target.classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+  if (tabId === "tab-settings") {
+    const gear = document.getElementById("navGearIcon");
+    if (gear) {
+      gear.classList.remove("gear-spin");
+      void gear.offsetWidth;
+      gear.classList.add("gear-spin");
+    }
+  }
+  if (tabId === "tab-list") renderProductList();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function switchSubTab(paneId, btnEl) {
+  document.querySelectorAll(".sub-pane").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+  const pane = document.getElementById(paneId);
+  if (pane) pane.classList.add("active");
+  if (btnEl) btnEl.classList.add("active");
+}
+
+/* COLLAPSIBLES */
+function toggleCard(bodyId, btnId, clampId) {
+  const body = document.getElementById(bodyId);
+  const btn = document.getElementById(btnId);
+  if (!body || !btn) return;
+  const isHidden = body.classList.toggle("hidden");
+  btn.textContent = isHidden ? "Mở ▾" : "Thu gọn ▴";
+  if (clampId) {
+    const st = document.getElementById(clampId);
+    if (st) st.classList.toggle("clamp", isHidden);
+  }
+}
+
+function toggleSimple(elId, btnId) {
+  const el = document.getElementById(elId);
+  const btn = document.getElementById(btnId);
+  if (!el || !btn) return;
+  const hidden = el.style.display === "none";
+  el.style.display = hidden ? "block" : "none";
+  btn.textContent = hidden ? "Ẩn ▴" : "Xem ▾";
+}
+
+/* ADMIN 7-TAP LOGO + PIN */
+function handleLogoTap() {
+  logoTapCount++;
+  clearTimeout(logoTapTimer);
+  logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1800);
+  if (logoTapCount >= 7) {
+    logoTapCount = 0;
+    document.getElementById("pinInput").value = "";
+    document.getElementById("pinModal").classList.add("open");
+    setTimeout(() => document.getElementById("pinInput").focus(), 100);
+  }
+}
+
+function verifyAdminPin() {
+  const pin = (document.getElementById("pinInput").value || "").trim();
+  if (pin === ADMIN_PIN_DEFAULT) {
+    document.body.classList.add("admin-unlocked");
+    document.getElementById("adminBanner").classList.add("show");
+    closeModal("pinModal");
+    showToast("Đã mở khóa chế độ Quản trị (Admin)!");
+    clearTimeout(adminLockTimer);
+    adminLockTimer = setTimeout(lockAdmin, ADMIN_TIMEOUT_MS);
+  } else {
+    showToast("Sai mã PIN Admin!");
+  }
+}
+
+function lockAdmin() {
+  document.body.classList.remove("admin-unlocked");
+  document.getElementById("adminBanner").classList.remove("show");
+  clearTimeout(adminLockTimer);
+  showToast("Đã ẩn & khóa chế độ Admin.");
+}
+
+function closeModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.classList.remove("open");
+}
+
+/* VISUAL APPEARANCE */
+function applyHeaderBg() {
+  const bgUrl = state.headerBgCustom || SEN_THAP_MUOI_BG;
+  const hdr = document.getElementById("appHeader");
+  const prev = document.getElementById("hdrPreview");
+  if (hdr) hdr.style.backgroundImage = 'url("' + bgUrl + '")';
+  if (prev) prev.style.backgroundImage = 'url("' + bgUrl + '")';
+  const badge = document.getElementById("hdrBgBadge");
+  if (badge) badge.textContent = state.headerBgCustom ? "Ảnh tùy chỉnh" : "Sen Tháp Mười (mặc định)";
+}
+
+function handleHeaderBgUpload(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.headerBgCustom = reader.result;
+    saveState();
+    applyHeaderBg();
+    showToast("Đã cập nhật hình nền thanh tiêu đề!");
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetHeaderBg() {
+  state.headerBgCustom = "";
+  saveState();
+  applyHeaderBg();
+  showToast("Đã khôi phục nền Sen Tháp Mười!");
+}
+
+function renderBgSwatches() {
+  const wrap = document.getElementById("bgSwatchGrid");
+  if (!wrap) return;
+  wrap.innerHTML = BG_PRESETS.map(p =>
+    '<button type="button" class="swatch ' + (state.config.appBgColor === p.color ? 'active' : '') + '" onclick="setAppBg('' + p.color + '','' + p.name + '')">' +
+    '<span class="color-dot" style="background:' + p.color + '"></span>' + p.name + '</button>'
+  ).join("");
+}
+
+function setAppBg(color, name) {
+  state.config.appBgColor = color;
+  state.config.appBgName = name || color;
+  document.documentElement.style.setProperty("--app-bg", color);
+  const dot = document.getElementById("bgCurDot");
+  const lbl = document.getElementById("bgCurName");
+  const picker = document.getElementById("bgColorPicker");
+  if (dot) dot.style.background = color;
+  if (lbl) lbl.textContent = state.config.appBgName;
+  if (picker && /^#[0-9a-fA-F]{6}$/.test(color)) picker.value = color;
+  renderBgSwatches();
+  applyMarquee();
+  saveState();
+}
+
+function isDarkHex(hex) {
+  const h = (hex || "#f0f2f5").replace("#", "");
+  if (h.length !== 6) return false;
+  const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) < 135;
+}
+
+/* MARQUEE & COLOR */
+function renderMarqueeColorSwatches() {
+  const wrap = document.getElementById("mqColorSwatches");
+  if (!wrap) return;
+  const cur = (state.config.marquee && state.config.marquee.color) || "auto";
+  wrap.innerHTML = MQ_COLOR_PRESETS.map(p =>
+    '<button type="button" class="swatch ' + (cur === p.value ? 'active' : '') + '" onclick="setMarqueeColor('' + p.value + '')">' +
+    (p.value !== 'auto' ? '<span class="color-dot" style="background:' + p.value + '"></span>' : '✨ ') + p.name + '</button>'
+  ).join("");
+}
+
+function setMarqueeColor(val) {
+  state.config.marquee.color = val;
+  if (val !== "auto" && /^#[0-9a-fA-F]{6}$/.test(val)) {
+    const pk = document.getElementById("mqColorPicker");
+    if (pk) pk.value = val;
+  }
+  renderMarqueeColorSwatches();
+  applyMarquee();
+  saveState();
+}
+
+function saveMarqueeSettings() {
+  state.config.marquee.enabled = !!document.getElementById("mqEnabled").checked;
+  state.config.marquee.text = document.getElementById("mqText").value || "";
+  applyMarquee();
+  saveState();
+}
+
+function applyMarquee() {
+  const mq = state.config.marquee;
+  const bar = document.getElementById("marqueeBar");
+  const track = document.getElementById("marqueeTrack");
+  if (!bar || !track) return;
+  bar.classList.toggle("hidden", !mq.enabled || !mq.text.trim());
+  track.textContent = mq.text;
+  const bgDark = isDarkHex(state.config.appBgColor);
+  let col = mq.color === "auto" ? (bgDark ? "#f8fafc" : "#0f172a") : mq.color;
+  track.style.color = col;
+  track.style.textShadow = isDarkHex(col) ? "0 1px 2px rgba(255,255,255,0.65)" : "0 1px 3px rgba(0,0,0,0.75)";
+  bar.style.background = bgDark ? "rgba(15,23,42,0.78)" : "rgba(255,255,255,0.82)";
+}
+
+/* APP TEXTS (ADMIN EDITABLE) */
+function applyAppTexts() {
+  const t = state.config.texts;
+  document.getElementById("hdrTitlePill").textContent = t.headerTitle;
+  document.getElementById("weatherChip").textContent = "☀️ " + (t.weatherLabel || "Tháp Mười") + " 27°C";
+  document.getElementById("composerTitleEl").textContent = t.composerTitle;
+  document.getElementById("footerLine1").textContent = t.footerLine1;
+  document.getElementById("footerLine2").textContent = t.footerLine2;
+  document.getElementById("changelogTitleEl").textContent = t.changelogTitle;
+  document.getElementById("changelogBodyEl").textContent = t.changelogBody;
+
+  document.getElementById("edHdrTitle").value = t.headerTitle;
+  document.getElementById("edWeatherLabel").value = t.weatherLabel;
+  document.getElementById("edComposerTitle").value = t.composerTitle;
+  document.getElementById("edFooter1").value = t.footerLine1;
+  document.getElementById("edFooter2").value = t.footerLine2;
+  document.getElementById("edLogTitle").value = t.changelogTitle;
+  document.getElementById("edLogBody").value = t.changelogBody;
+}
+
+function saveAppTexts() {
+  state.config.texts = {
+    headerTitle: document.getElementById("edHdrTitle").value.trim() || INIT_DB.config.texts.headerTitle,
+    weatherLabel: document.getElementById("edWeatherLabel").value.trim() || "Tháp Mười",
+    composerTitle: document.getElementById("edComposerTitle").value.trim() || INIT_DB.config.texts.composerTitle,
+    footerLine1: document.getElementById("edFooter1").value.trim() || INIT_DB.config.texts.footerLine1,
+    footerLine2: document.getElementById("edFooter2").value.trim() || INIT_DB.config.texts.footerLine2,
+    changelogTitle: document.getElementById("edLogTitle").value.trim() || INIT_DB.config.texts.changelogTitle,
+    changelogBody: document.getElementById("edLogBody").value.trim() || INIT_DB.config.texts.changelogBody
+  };
+  saveState();
+  applyAppTexts();
+  showToast("Đã lưu nội dung ứng dụng!");
+}
+
+function resetAppTexts() {
+  state.config.texts = JSON.parse(JSON.stringify(INIT_DB.config.texts));
+  saveState();
+  applyAppTexts();
+  showToast("Đã khôi phục nội dung mặc định!");
+}
+
+function focusChangelogEditor() {
+  const el = document.getElementById("edLogBody");
+  if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus(); }
+}
+
+/* CONTACT TAB & 6 DIRECT ACTIONS */
+function applyContactUI() {
+  const c = state.config.contact;
+  const cleanPhone = (c.phone || "0937915712").replace(/[^0-9+]/g, "");
+  const cleanZalo = (c.zalo || "0332486993").replace(/[^0-9]/g, "");
+  const webUrl = /^https?:\/\//i.test(c.website) ? c.website : ("https://" + (c.website || "linhkienpinthapmuoi.io.vn"));
+
+  document.getElementById("cStoreName").textContent = c.storeName;
+  document.getElementById("cSubtitle").textContent = c.subtitle;
+  document.getElementById("cHoursBadge").textContent = c.hours;
+  document.getElementById("cPhoneVal").textContent = cleanPhone;
+  document.getElementById("cZaloVal").textContent = "zalo.me/" + cleanZalo;
+  document.getElementById("cWebVal").textContent = webUrl.replace(/^https?:\/\//i, "");
+  document.getElementById("cAddrVal").textContent = c.address;
+  document.getElementById("cHoursVal").textContent = c.hours;
+
+  document.getElementById("btnCallDirect").href = "tel:" + cleanPhone;
+  document.getElementById("btnZaloDirect").href = "https://zalo.me/" + cleanZalo;
+  document.getElementById("btnWebDirect").href = webUrl;
+  document.getElementById("btnMapsDirect").href = c.mapsUrl;
+
+  document.getElementById("edStoreName").value = c.storeName;
+  document.getElementById("edSubtitle").value = c.subtitle;
+  document.getElementById("edPhone").value = cleanPhone;
+  document.getElementById("edZalo").value = cleanZalo;
+  document.getElementById("edWebsite").value = webUrl;
+  document.getElementById("edAddress").value = c.address;
+  document.getElementById("edMapsUrl").value = c.mapsUrl;
+  document.getElementById("edHours").value = c.hours;
+}
+
+function saveContactSettings() {
+  state.config.contact = {
+    storeName: document.getElementById("edStoreName").value.trim() || "Linh Kiện Pin Tháp Mười",
+    subtitle: document.getElementById("edSubtitle").value.trim(),
+    phone: document.getElementById("edPhone").value.trim() || "0937915712",
+    zalo: document.getElementById("edZalo").value.trim() || "0332486993",
+    website: document.getElementById("edWebsite").value.trim() || "https://linhkienpinthapmuoi.io.vn",
+    address: document.getElementById("edAddress").value.trim(),
+    mapsUrl: document.getElementById("edMapsUrl").value.trim(),
+    hours: document.getElementById("edHours").value.trim() || "07:30 – 20:00 hàng ngày"
+  };
+  saveState();
+  applyContactUI();
+  showToast("Đã cập nhật thông tin liên hệ!");
+}
+
+function actionCallNow() {
+  const phone = (state.config.contact.phone || "0937915712").replace(/[^0-9+]/g, "");
+  window.location.href = "tel:" + phone;
+  return false;
+}
+
+function actionChatZalo() {
+  const zalo = (state.config.contact.zalo || "0332486993").replace(/[^0-9]/g, "");
+  window.open("https://zalo.me/" + zalo, "_blank", "noopener");
+  return false;
+}
+
+function actionOpenWebsite() {
+  const u = state.config.contact.website || "https://linhkienpinthapmuoi.io.vn";
+  window.open(/^https?:\/\//i.test(u) ? u : "https://" + u, "_blank", "noopener");
+  return false;
+}
+
+function actionCopyPhone() {
+  const phone = (state.config.contact.phone || "0937915712").replace(/[^0-9+]/g, "");
+  copyText(phone, "Đã sao chép SĐT: " + phone);
+}
+
+function actionOpenMaps() {
+  window.open(state.config.contact.mapsUrl, "_blank", "noopener");
+  return false;
+}
+
+function actionShareContact() {
+  const c = state.config.contact;
+  const shareText = c.storeName + "\nHotline: " + c.phone + "\nZalo: https://zalo.me/" + c.zalo + "\nWebsite: " + c.website + "\nĐịa chỉ: " + c.address + "\nMaps: " + c.mapsUrl;
+  if (navigator.share) {
+    navigator.share({ title: c.storeName, text: shareText, url: c.website }).catch(() => copyText(shareText, "Đã sao chép thông tin chia sẻ!"));
+  } else {
+    copyText(shareText, "Đã sao chép thông tin chia sẻ!");
+  }
+}
+
+function copyQuickMsg() {
+  const msg = document.getElementById("quickMsgInput").value.trim();
+  if (!msg) return showToast("Vui lòng nhập nội dung tin nhắn trước.");
+  copyText(msg, "Đã sao chép tin nhắn!");
+}
+
+function sendQuickZalo() {
+  const msg = document.getElementById("quickMsgInput").value.trim();
+  if (msg) copyText(msg, "Đã chép tin — đang mở Zalo...");
+  actionChatZalo();
+}
+
+/* CATEGORIES & EDITOR */
+function renderCategoryCheckboxes(selectedIds) {
+  const box = document.getElementById("pCategoriesBox");
+  if (!box) return;
+  const set = new Set((selectedIds || []).map(Number));
+  box.innerHTML = state.categories.map(c =>
+    '<label class="cat-chip"><input type="checkbox" class="cat-chk" value="' + c.id + '" ' + (set.has(Number(c.id)) ? 'checked' : '') + ' />' + cleanEntities(c.name) + '</label>'
+  ).join("");
+}
+
+function getDescendantCatIds(rootId) {
+  const ids = new Set([Number(rootId)]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    state.categories.forEach(c => {
+      if (ids.has(Number(c.parent)) && !ids.has(Number(c.id))) {
+        ids.add(Number(c.id));
+        changed = true;
+      }
+    });
+  }
+  return ids;
+}
+
+function renderCategoryFilter() {
+  const sel = document.getElementById("filterCat");
+  if (!sel) return;
+  const prev = sel.value;
+  let html = '<option value="">Tất cả danh mục (' + state.products.length + ')</option>';
+  state.categories.forEach(c => {
+    const idSet = getDescendantCatIds(c.id);
+    const cnt = state.products.filter(p => (p.categories || []).some(cid => idSet.has(Number(cid)))).length;
+    html += '<option value="' + c.id + '">' + cleanEntities(c.name) + ' (' + cnt + ')</option>';
+  });
+  sel.innerHTML = html;
+  if (prev) sel.value = prev;
+}
+
+function execRich(cmd, val) {
+  document.getElementById("pDescEditor").focus();
+  document.execCommand(cmd, false, val || null);
+}
+
+function insertSpecTable() {
+  const tbl = '<table><tr><th>Thông số</th><th>Giá trị</th></tr><tr><td>Điện áp / Công suất</td><td>...</td></tr><tr><td>Dung lượng / Hiệu suất</td><td>...</td></tr><tr><td>Bảo hành</td><td>12 tháng</td></tr></table><p></p>';
+  document.getElementById("pDescEditor").focus();
+  document.execCommand("insertHTML", false, tbl);
+}
+
+function addAttrRow(name, options) {
+  const wrap = document.getElementById("attrList");
+  const row = document.createElement("div");
+  row.className = "attr-row";
+  row.innerHTML = '<input type="text" class="at-name" placeholder="Tên (VD: Công suất)" value="' + (name || "").replace(/"/g, "&quot;") + '" />' +
+    '<input type="text" class="at-val" placeholder="Giá trị (VD: 550W)" value="' + (options || "").replace(/"/g, "&quot;") + '" />' +
+    '<button type="button" class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">✕</button>';
+  wrap.appendChild(row);
+}
+
+function extractYtId(input) {
+  if (!input) return "";
+  const s = input.trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : "";
+}
+
+function renderYoutubePreview() {
+  const id = extractYtId(document.getElementById("pYoutube").value);
+  const area = document.getElementById("ytPreviewArea");
+  area.innerHTML = id ? '<div class="yt-wrap"><iframe src="https://www.youtube.com/embed/' + id + '" allowfullscreen></iframe></div>' : '';
+}
+
+function compressImage(file, maxW, cb) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxW / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(img.width * scale);
+      cv.height = Math.round(img.height * scale);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      cb(cv.toDataURL("image/jpeg", 0.82));
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleFeaturedUpload(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  compressImage(file, 900, (b64) => {
+    currentFeaturedImg = b64;
+    renderMediaPreviews();
+  });
+}
+
+function clearFeaturedImg() {
+  currentFeaturedImg = "";
+  renderMediaPreviews();
+}
+
+function handleGalleryUpload(e) {
+  const files = Array.from(e.target.files || []);
+  files.forEach(file => {
+    compressImage(file, 800, (b64) => {
+      currentGalleryImgs.push(b64);
+      renderMediaPreviews();
+    });
+  });
+}
+
+function removeGalleryImg(idx) {
+  currentGalleryImgs.splice(idx, 1);
+  renderMediaPreviews();
+}
+
+function renderMediaPreviews() {
+  const fp = document.getElementById("featuredPreview");
+  fp.innerHTML = currentFeaturedImg ? '<img src="' + currentFeaturedImg + '" alt="Ảnh đại diện" />' : 'Chưa có ảnh';
+  const gp = document.getElementById("galleryPreview");
+  gp.innerHTML = currentGalleryImgs.map((src, i) =>
+    '<div class="gal-item"><img src="' + src + '" alt="Gallery" /><button type="button" class="gal-del" onclick="removeGalleryImg(' + i + ')">×</button></div>'
+  ).join("");
+}
+
+function newProductForm() {
+  editingId = null;
+  document.getElementById("editorModeLabel").textContent = "Thêm sản phẩm mới";
+  document.getElementById("editingIdPill").textContent = "Bản mới";
+  ["pName","pSku","pRegPrice","pSalePrice","pShortDesc","pStockQty","pWeight","pDimL","pDimW","pDimH","pUpsell","pCrossSell","pPurchaseNote","pYoutube","pTags","pSeoTitle","pSeoDesc"].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = "";
+  });
+  document.getElementById("pStatus").value = "publish";
+  document.getElementById("pType").value = "simple";
+  document.getElementById("pStockStatus").value = "instock";
+  document.getElementById("pManageStock").checked = true;
+  document.getElementById("pMenuOrder").value = "0";
+  document.getElementById("pReviewsAllowed").checked = true;
+  document.getElementById("pDescEditor").innerHTML = "";
+  document.getElementById("attrList").innerHTML = "";
+  addAttrRow("", "");
+  currentFeaturedImg = "";
+  currentGalleryImgs = [];
+  renderMediaPreviews();
+  renderYoutubePreview();
+  renderCategoryCheckboxes([]);
+  switchMainTab("tab-editor", document.querySelector('[data-tab="tab-editor"]'));
+  showToast("Đã tạo biểu mẫu sản phẩm mới");
+}
+
+function collectProductFromForm(forceStatus) {
+  const name = cleanEntities(document.getElementById("pName").value);
+  const checkedCats = Array.from(document.querySelectorAll(".cat-chk:checked")).map(el => Number(el.value));
+  const catNames = checkedCats.map(id => {
+    const found = state.categories.find(c => Number(c.id) === id);
+    return found ? cleanEntities(found.name) : "";
+  }).filter(Boolean);
+  const attrs = Array.from(document.querySelectorAll("#attrList .attr-row")).map(r => ({
+    name: cleanEntities(r.querySelector(".at-name").value),
+    options: cleanEntities(r.querySelector(".at-val").value)
+  })).filter(a => a.name);
+  const existing = editingId != null ? state.products.find(p => p.id === editingId) : null;
+  return {
+    id: existing ? existing.id : Date.now(),
+    wcId: existing ? existing.wcId : null,
+    name,
+    slug: removeAccents(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+    status: forceStatus || document.getElementById("pStatus").value || "publish",
+    type: document.getElementById("pType").value || "simple",
+    sku: document.getElementById("pSku").value.trim(),
+    regular_price: document.getElementById("pRegPrice").value.trim(),
+    sale_price: document.getElementById("pSalePrice").value.trim(),
+    manage_stock: !!document.getElementById("pManageStock").checked,
+    stock_quantity: document.getElementById("pStockQty").value !== "" ? Number(document.getElementById("pStockQty").value) : null,
+    stock_status: document.getElementById("pStockStatus").value || "instock",
+    weight: document.getElementById("pWeight").value.trim(),
+    dimensions: {
+      length: document.getElementById("pDimL").value.trim(),
+      width: document.getElementById("pDimW").value.trim(),
+      height: document.getElementById("pDimH").value.trim()
+    },
+    categories: checkedCats,
+    category_names: catNames,
+    tags: (document.getElementById("pTags").value || "").split(",").map(cleanEntities).filter(Boolean),
+    short_description: document.getElementById("pShortDesc").value.trim(),
+    description: document.getElementById("pDescEditor").innerHTML,
+    attributes: attrs,
+    youtube_url: document.getElementById("pYoutube").value.trim(),
+    featured_image: currentFeaturedImg,
+    gallery_images: currentGalleryImgs.slice(),
+    upsell_skus: document.getElementById("pUpsell").value.trim(),
+    cross_sell_skus: document.getElementById("pCrossSell").value.trim(),
+    purchase_note: document.getElementById("pPurchaseNote").value.trim(),
+    menu_order: Number(document.getElementById("pMenuOrder").value) || 0,
+    reviews_allowed: !!document.getElementById("pReviewsAllowed").checked,
+    seo_title: document.getElementById("pSeoTitle").value.trim(),
+    seo_description: document.getElementById("pSeoDesc").value.trim(),
+    updatedAt: new Date().toISOString()
+  };
+}
+
+async function saveCurrentProduct(statusMode) {
+  const prod = collectProductFromForm(statusMode);
+  if (!prod.name) return showToast("Vui lòng nhập Tên sản phẩm!");
+  const idx = state.products.findIndex(p => p.id === prod.id);
+  if (idx >= 0) state.products[idx] = prod;
+  else state.products.unshift(prod);
+  editingId = prod.id;
+  document.getElementById("editingIdPill").textContent = "ID #" + prod.id;
+  saveState();
+  updateNavCount();
+  renderCategoryFilter();
+
+  if (state.config.api.ck && state.config.api.cs) {
+    try {
+      const payload = {
+        name: prod.name,
+        type: prod.type,
+        status: prod.status,
+        sku: prod.sku,
+        regular_price: String(prod.regular_price || ""),
+        sale_price: String(prod.sale_price || ""),
+        manage_stock: prod.manage_stock,
+        stock_quantity: prod.stock_quantity,
+        stock_status: prod.stock_status,
+        weight: prod.weight,
+        dimensions: prod.dimensions,
+        short_description: prod.short_description,
+        description: prod.description + (prod.youtube_url ? ('<p><a href="' + prod.youtube_url + '" target="_blank">Video YouTube</a></p>') : ""),
+        categories: prod.categories.map(id => ({ id })),
+        meta_data: []
+      };
+      if (prod.featured_image && prod.featured_image.startsWith("data:image/")) {
+        payload.meta_data.push({ key: "_lkptm_image_base64", value: prod.featured_image });
+      }
+      const galB64 = (prod.gallery_images || []).filter(s => s.startsWith("data:image/"));
+      if (galB64.length) {
+        payload.meta_data.push({ key: "_lkptm_gallery_base64", value: JSON.stringify(galB64) });
+      }
+      const ep = prod.wcId ? ("products/" + prod.wcId) : "products";
+      const method = prod.wcId ? "PUT" : "POST";
+      const res = await wcFetch(ep, { method, body: JSON.stringify(payload) });
+      if (res && res.id) {
+        prod.wcId = res.id;
+        saveState();
+        showToast("Đã lưu & đẩy lên WooCommerce (#" + res.id + ")!");
+        return;
+      }
+    } catch (err) {
+      showToast("Đã lưu cục bộ (chưa đẩy web: " + err.message + ")");
+      return;
+    }
+  }
+  showToast(statusMode === "draft" ? "Đã lưu bản nháp cục bộ!" : "Đã lưu sản phẩm thành công!");
+}
+
+function editProduct(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  editingId = p.id;
+  document.getElementById("editorModeLabel").textContent = "Đang sửa sản phẩm";
+  document.getElementById("editingIdPill").textContent = p.wcId ? ("WC #" + p.wcId) : ("ID #" + p.id);
+  document.getElementById("pName").value = p.name || "";
+  document.getElementById("pSku").value = p.sku || "";
+  document.getElementById("pStatus").value = p.status || "publish";
+  document.getElementById("pType").value = p.type || "simple";
+  document.getElementById("pRegPrice").value = p.regular_price || "";
+  document.getElementById("pSalePrice").value = p.sale_price || "";
+  document.getElementById("pShortDesc").value = p.short_description || "";
+  document.getElementById("pStockQty").value = p.stock_quantity != null ? p.stock_quantity : "";
+  document.getElementById("pStockStatus").value = p.stock_status || "instock";
+  document.getElementById("pManageStock").checked = p.manage_stock !== false;
+  document.getElementById("pWeight").value = p.weight || "";
+  document.getElementById("pDimL").value = (p.dimensions && p.dimensions.length) || "";
+  document.getElementById("pDimW").value = (p.dimensions && p.dimensions.width) || "";
+  document.getElementById("pDimH").value = (p.dimensions && p.dimensions.height) || "";
+  document.getElementById("pUpsell").value = p.upsell_skus || "";
+  document.getElementById("pCrossSell").value = p.cross_sell_skus || "";
+  document.getElementById("pPurchaseNote").value = p.purchase_note || "";
+  document.getElementById("pMenuOrder").value = p.menu_order || 0;
+  document.getElementById("pReviewsAllowed").checked = p.reviews_allowed !== false;
+  document.getElementById("pDescEditor").innerHTML = p.description || "";
+  document.getElementById("pYoutube").value = p.youtube_url || "";
+  document.getElementById("pTags").value = (p.tags || []).join(", ");
+  document.getElementById("pSeoTitle").value = p.seo_title || "";
+  document.getElementById("pSeoDesc").value = p.seo_description || "";
+  document.getElementById("attrList").innerHTML = "";
+  (p.attributes && p.attributes.length ? p.attributes : [{ name: "", options: "" }]).forEach(a => addAttrRow(a.name, a.options));
+  currentFeaturedImg = p.featured_image || "";
+  currentGalleryImgs = (p.gallery_images || []).slice();
+  renderMediaPreviews();
+  renderYoutubePreview();
+  renderCategoryCheckboxes(p.categories || []);
+  switchMainTab("tab-editor", document.querySelector('[data-tab="tab-editor"]'));
+}
+
+function duplicateProduct(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  const copy = JSON.parse(JSON.stringify(p));
+  copy.id = Date.now();
+  copy.wcId = null;
+  copy.name = p.name + " (Bản sao)";
+  copy.sku = p.sku ? (p.sku + "-COPY") : "";
+  copy.updatedAt = new Date().toISOString();
+  state.products.unshift(copy);
+  saveState();
+  updateNavCount();
+  renderCategoryFilter();
+  renderProductList();
+  showToast("Đã nhân bản sản phẩm!");
+}
+
+async function executeDeleteProduct(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm("Xóa sản phẩm: " + p.name + "?")) return;
+  state.products = state.products.filter(x => x.id !== id);
+  saveState();
+  updateNavCount();
+  renderCategoryFilter();
+  renderProductList();
+  if (p.wcId && state.config.api.ck && state.config.api.cs) {
+    try { await wcFetch("products/" + p.wcId, { method: "DELETE" }); } catch (e) {}
+  }
+  showToast("Đã xóa sản phẩm!");
+}
+
+function previewCurrentProduct() {
+  const p = collectProductFromForm();
+  const img = p.featured_image || DEFAULT_ICON_SVG;
+  const ytId = extractYtId(p.youtube_url);
+  document.getElementById("previewContent").innerHTML =
+    '<img src="' + img + '" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:8px;" />' +
+    '<h3 style="margin:0 0 6px;">' + (p.name || "(Chưa nhập tên)") + '</h3>' +
+    '<div class="prod-price" style="font-size:16px;margin-bottom:8px;">' +
+      (p.sale_price ? (formatVnd(p.sale_price) + '<span class="old">' + formatVnd(p.regular_price) + '</span>') : formatVnd(p.regular_price)) +
+    '</div>' +
+    '<div class="badge-row"><span class="badge blue">SKU: ' + (p.sku || "—") + '</span><span class="badge green">Kho: ' + (p.stock_quantity != null ? p.stock_quantity : p.stock_status) + '</span></div>' +
+    '<p style="font-size:13px;color:#334155;">' + (p.short_description || "") + '</p>' +
+    '<div style="font-size:13px;border-top:1px solid #e2e8f0;padding-top:8px;">' + (p.description || "") + '</div>' +
+    (ytId ? '<div class="yt-wrap"><iframe src="https://www.youtube.com/embed/' + ytId + '" allowfullscreen></iframe></div>' : '');
+  document.getElementById("previewModal").classList.add("open");
+}
+
+/* PRODUCT LIST RENDER */
+function updateNavCount() {
+  const el = document.getElementById("navListLabel");
+  if (el) el.textContent = "Danh sách (" + state.products.length + ")";
+}
+
+function renderProductList() {
+  const wrap = document.getElementById("productListWrap");
+  if (!wrap) return;
+  const q = removeAccents(document.getElementById("searchInput").value || "");
+  const catId = document.getElementById("filterCat").value;
+  const catSet = catId ? getDescendantCatIds(catId) : null;
+
+  const list = state.products.filter(p => {
+    if (catSet && !(p.categories || []).some(cid => catSet.has(Number(cid)))) return false;
+    if (q) {
+      const hay = removeAccents(p.name + " " + (p.sku || "") + " " + (p.category_names || []).join(" ") + " " + (p.tags || []).join(" "));
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!list.length) {
+    wrap.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px 8px;">Chưa có sản phẩm phù hợp. Hãy bấm <b>Đồng bộ 2 chiều</b> hoặc thêm sản phẩm mới.</div>';
+    return;
+  }
+
+  wrap.innerHTML = list.map(p => {
+    const thumb = p.featured_image || DEFAULT_ICON_SVG;
+    const priceHtml = p.sale_price
+      ? (formatVnd(p.sale_price) + '<span class="old">' + formatVnd(p.regular_price) + '</span>')
+      : formatVnd(p.regular_price);
+    const stockBadge = p.stock_status === "outofstock"
+      ? '<span class="badge red">Hết hàng</span>'
+      : '<span class="badge green">Kho: ' + (p.stock_quantity != null ? p.stock_quantity : "Còn hàng") + '</span>';
+    const catsHtml = (p.category_names || []).slice(0, 3).map(n => '<span class="badge blue">' + cleanEntities(n) + '</span>').join("");
+    return '<div class="prod-card">' +
+      '<img class="prod-thumb" src="' + thumb + '" alt="" />' +
+      '<div class="prod-info">' +
+        '<div class="prod-name">' + cleanEntities(p.name) + '</div>' +
+        '<div class="prod-price">' + priceHtml + '</div>' +
+        '<div class="badge-row">' + stockBadge + (p.sku ? '<span class="badge">' + p.sku + '</span>' : '') + catsHtml + '</div>' +
+        '<div class="btn-row">' +
+          '<button type="button" class="btn btn-sm btn-primary" onclick="editProduct(' + p.id + ')">✏️ Sửa</button>' +
+          '<button type="button" class="btn btn-sm" onclick="duplicateProduct(' + p.id + ')">📄 Nhân bản</button>' +
+          '<button type="button" class="btn btn-sm btn-danger" onclick="executeDeleteProduct(' + p.id + ')">🗑️</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+/* WOOCOMMERCE API (HTTPS QUERY PRIORITY + PAGINATION + SPINNING SYNC) */
+function loadApiForm() {
+  const a = state.config.api;
+  document.getElementById("apiUrl").value = a.url || "https://linhkienpinthapmuoi.io.vn";
+  document.getElementById("apiCk").value = a.ck || "";
+  document.getElementById("apiCs").value = a.cs || "";
+  document.getElementById("apiWpUser").value = a.wpUser || "";
+  document.getElementById("apiWpPass").value = a.wpAppPass || "";
+  if (a.ck && a.cs) {
+    setApiConnected(true, a.detectedVersion || "wc/v3", "Đã lưu cấu hình API — sẵn sàng đồng bộ.");
+  }
+}
+
+function saveApiForm() {
+  state.config.api.url = (document.getElementById("apiUrl").value || "https://linhkienpinthapmuoi.io.vn").trim().replace(/\/+$/, "");
+  state.config.api.ck = (document.getElementById("apiCk").value || "").trim();
+  state.config.api.cs = (document.getElementById("apiCs").value || "").trim();
+  state.config.api.wpUser = (document.getElementById("apiWpUser").value || "").trim();
+  state.config.api.wpAppPass = (document.getElementById("apiWpPass").value || "").trim();
+  saveState();
+  showToast("Đã lưu thông tin WooCommerce API!");
+}
+
+function setApiConnected(ok, verLabel, msg) {
+  const pill = document.getElementById("apiVersionPill");
+  const st = document.getElementById("apiStatusLine");
+  if (pill) {
+    pill.textContent = ok ? ("● " + (verLabel || "wc/v3")) : "v3 → v1";
+    pill.classList.toggle("online", !!ok);
+  }
+  if (st && msg) st.textContent = msg;
+}
+
+async function wcFetch(endpoint, options) {
+  const a = state.config.api;
+  const base = (a.url || "https://linhkienpinthapmuoi.io.vn").replace(/\/+$/, "");
+  if (!a.ck || !a.cs) throw new Error("Chưa nhập Consumer Key / Secret");
+  const ver = a.detectedVersion || "wc/v3";
+  const sep = endpoint.includes("?") ? "&" : "?";
+  const opts = Object.assign({ method: "GET", headers: { "Content-Type": "application/json" } }, options || {});
+
+  // 1. Prefer HTTPS query params (bypasses hosting stripping Authorization header)
+  const qUrl = base + "/wp-json/" + ver + "/" + endpoint + sep + "consumer_key=" + encodeURIComponent(a.ck) + "&consumer_secret=" + encodeURIComponent(a.cs);
+  let res = await fetch(qUrl, opts);
+  if (res.ok) return await res.json();
+
+  // 2. Fallback: WP Application Password if provided
+  if (a.wpUser && a.wpAppPass) {
+    const wpOpts = Object.assign({}, opts, {
+      headers: Object.assign({}, opts.headers, { "Authorization": "Basic " + btoa(a.wpUser + ":" + a.wpAppPass) })
+    });
+    res = await fetch(base + "/wp-json/" + ver + "/" + endpoint, wpOpts);
+    if (res.ok) return await res.json();
+  }
+
+  // 3. Fallback: Basic Auth with ck/cs
+  const basicOpts = Object.assign({}, opts, {
+    headers: Object.assign({}, opts.headers, { "Authorization": "Basic " + btoa(a.ck + ":" + a.cs) })
+  });
+  res = await fetch(base + "/wp-json/" + ver + "/" + endpoint, basicOpts);
+  const txt = await res.text();
+  if (!res.ok) {
+    let detail = txt;
+    try { detail = JSON.parse(txt).message || txt; } catch (e) {}
+    throw new Error(detail || ("HTTP " + res.status));
+  }
+  return JSON.parse(txt);
+}
+
+async function testApiConnection() {
+  saveApiForm();
+  setApiConnected(false, "", "Đang kiểm tra kết nối tới website...");
+  try {
+    const data = await wcFetch("products?per_page=1");
+    setApiConnected(true, state.config.api.detectedVersion || "wc/v3", "Kết nối thành công! (" + (Array.isArray(data) ? "API hoạt động tốt" : "OK") + ")");
+    showToast("Kết nối WooCommerce API thành công!");
+  } catch (err) {
+    setApiConnected(false, "", "Lỗi kết nối: " + err.message);
+    showToast("Lỗi API: " + err.message);
+  }
+}
+
+function setSyncButtonsLoading(loading) {
+  document.querySelectorAll(".js-sync-all, #btnSyncCat").forEach(btn => {
+    btn.classList.toggle("is-spinning", loading);
+    btn.disabled = loading;
+    const lbl = btn.querySelector("span:last-child");
+    if (lbl && btn.classList.contains("js-sync-all")) {
+      lbl.textContent = loading ? "Đang đồng bộ..." : "Đồng bộ 2 chiều";
+    }
+  });
+}
+
+async function fetchAllPages(baseEp) {
+  let page = 1, all = [];
+  while (page <= 20) {
+    const sep = baseEp.includes("?") ? "&" : "?";
+    const chunk = await wcFetch(baseEp + sep + "per_page=100&page=" + page);
+    if (!Array.isArray(chunk) || !chunk.length) break;
+    all = all.concat(chunk);
+    if (chunk.length < 100) break;
+    page++;
+  }
+  return all;
+}
+
+async function syncCategoriesFromWeb() {
+  setSyncButtonsLoading(true);
+  try {
+    const cats = await fetchAllPages("products/categories");
+    if (cats.length) {
+      state.categories = cats.map(c => ({
+        id: Number(c.id),
+        name: cleanEntities(c.name),
+        slug: c.slug || "",
+        parent: Number(c.parent || 0),
+        count: Number(c.count || 0)
+      }));
+      saveState();
+      renderCategoryCheckboxes([]);
+      renderCategoryFilter();
+      showToast("Đã đồng bộ " + state.categories.length + " danh mục!");
+    }
+  } catch (err) {
+    showToast("Lỗi đồng bộ danh mục: " + err.message);
+  } finally {
+    setSyncButtonsLoading(false);
+  }
+}
+
+async function syncAllFromWeb() {
+  setSyncButtonsLoading(true);
+  try {
+    const [cats, prods] = await Promise.all([
+      fetchAllPages("products/categories"),
+      fetchAllPages("products")
+    ]);
+    if (cats.length) {
+      state.categories = cats.map(c => ({
+        id: Number(c.id),
+        name: cleanEntities(c.name),
+        slug: c.slug || "",
+        parent: Number(c.parent || 0),
+        count: Number(c.count || 0)
+      }));
+    }
+    state.products = prods.map(p => ({
+      id: Number(p.id),
+      wcId: Number(p.id),
+      name: cleanEntities(p.name),
+      slug: p.slug || "",
+      status: p.status || "publish",
+      type: p.type || "simple",
+      sku: p.sku || "",
+      regular_price: p.regular_price || p.price || "",
+      sale_price: p.sale_price || "",
+      manage_stock: !!p.manage_stock,
+      stock_quantity: p.stock_quantity,
+      stock_status: p.stock_status || "instock",
+      weight: p.weight || "",
+      dimensions: p.dimensions || { length: "", width: "", height: "" },
+      categories: (p.categories || []).map(c => Number(c.id)),
+      category_names: (p.categories || []).map(c => cleanEntities(c.name)),
+      tags: (p.tags || []).map(t => cleanEntities(t.name)),
+      short_description: p.short_description || "",
+      description: p.description || "",
+      attributes: (p.attributes || []).map(a => ({ name: cleanEntities(a.name), options: Array.isArray(a.options) ? a.options.map(cleanEntities).join(", ") : "" })),
+      youtube_url: "",
+      featured_image: (p.images && p.images[0] && p.images[0].src) || "",
+      gallery_images: (p.images || []).slice(1).map(im => im.src),
+      upsell_skus: "", cross_sell_skus: "", purchase_note: p.purchase_note || "",
+      menu_order: p.menu_order || 0, reviews_allowed: p.reviews_allowed !== false,
+      seo_title: "", seo_description: "", updatedAt: p.date_modified || new Date().toISOString()
+    }));
+    saveState();
+    setApiConnected(true, state.config.api.detectedVersion || "wc/v3", "Đã đồng bộ " + state.products.length + " sản phẩm & " + state.categories.length + " danh mục.");
+    updateNavCount();
+    renderCategoryCheckboxes([]);
+    renderCategoryFilter();
+    renderProductList();
+    showToast("Đồng bộ 2 chiều xong: " + state.products.length + " sản phẩm!");
+  } catch (err) {
+    setApiConnected(false, "", "Lỗi đồng bộ: " + err.message);
+    showToast("Lỗi đồng bộ: " + err.message);
+  } finally {
+    setSyncButtonsLoading(false);
+  }
+}
+
+/* GOOGLE DRIVE CSDL & OTA */
+function saveOtaPrefs() {
+  state.config.ota.autoCheck = !!document.getElementById("otaAutoCheck").checked;
+  state.config.ota.adminEmail = (document.getElementById("otaAdminEmail").value || "").trim();
+  state.config.ota.scriptUrl = (document.getElementById("otaScriptUrl").value || "").trim();
+  saveState();
+}
+
+function toDirectDriveUrl(raw) {
+  if (!raw) return "";
+  const s = raw.trim();
+  const m = s.match(/\/d\/([a-zA-Z0-9_-]{10,})/) || s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+  if (m) return "https://drive.google.com/uc?export=download&id=" + m[1];
+  if (/^[a-zA-Z0-9_-]{20,}$/.test(s)) return "https://drive.google.com/uc?export=download&id=" + s;
+  return s;
+}
+
+function compareVersions(a, b) {
+  const pa = String(a || "0").split(".").map(Number);
+  const pb = String(b || "0").split(".").map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+
+function getSafeDbSnapshot() {
+  const cfg = JSON.parse(JSON.stringify(state.config));
+  if (cfg.api) { cfg.api.ck = ""; cfg.api.cs = ""; cfg.api.wpAppPass = ""; }
+  return {
+    schemaVersion: APP_VERSION,
+    exportedAt: new Date().toISOString(),
+    owner: "Mr. Nghi - Linh Kiện Pin Tháp Mười",
+    website: "https://linhkienpinthapmuoi.io.vn",
+    config: cfg,
+    categories: state.categories,
+    products: state.products
+  };
+}
+
+async function checkOtaUpdate(manual) {
+  saveOtaPrefs();
+  const url = state.config.ota.scriptUrl;
+  const box = document.getElementById("otaStatusBox");
+  const notes = document.getElementById("otaNotesBox");
+  const dlBtn = document.getElementById("otaDownloadBtn");
+  if (!url) {
+    if (manual) showToast("Chưa dán URL Google Apps Script (mục Admin).");
+    box.textContent = "Chưa cấu hình URL Google Drive OTA (vào chế độ Admin để dán link Apps Script).";
+    return;
+  }
+  box.textContent = "Đang kiểm tra phiên bản mới từ Google Drive...";
+  try {
+    const res = await fetch(url + (url.includes("?") ? "&" : "?") + "action=check_ota");
+    const json = await res.json();
+    if (!json.ok || !json.ota) throw new Error(json.error || "Phản hồi không hợp lệ");
+    const ota = json.ota;
+    const cmp = compareVersions(ota.version, APP_VERSION);
+    if (cmp > 0) {
+      box.textContent = "🎉 Có bản mới v" + ota.version + " (" + (ota.releaseDate || "") + ")!";
+      notes.style.display = "block";
+      notes.textContent = ota.notes || "Bản cập nhật mới từ tác giả.";
+      if (ota.apkDriveUrl) {
+        dlBtn.href = toDirectDriveUrl(ota.apkDriveUrl);
+        dlBtn.style.display = "inline-flex";
+      }
+      if (manual) showToast("Phát hiện bản mới v" + ota.version + "!");
+    } else {
+      box.textContent = "✅ Bạn đang dùng bản mới nhất (v" + APP_VERSION + ").";
+      notes.style.display = ota.notes ? "block" : "none";
+      notes.textContent = ota.notes || "";
+      dlBtn.style.display = "none";
+      if (manual) showToast("Ứng dụng đã ở phiên bản mới nhất!");
+    }
+  } catch (err) {
+    box.textContent = "Không kiểm tra được OTA: " + err.message;
+  }
+}
+
+async function initDriveDatabase() {
+  saveOtaPrefs();
+  const url = state.config.ota.scriptUrl;
+  if (!url) return showToast("Hãy dán URL Web App Google Apps Script trước!");
+  showToast("Đang khởi tạo CSDL trên Google Drive...");
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "init_db", version: APP_VERSION, data: getSafeDbSnapshot() })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "Lỗi khởi tạo");
+    document.getElementById("driveLinksBox").innerHTML =
+      '✅ ' + json.message + '<br/>' +
+      (json.folderUrl ? '<a href="' + json.folderUrl + '" target="_blank">📁 Mở thư mục Drive</a> · ' : '') +
+      (json.sheetUrl ? '<a href="' + json.sheetUrl + '" target="_blank">📊 Mở Google Sheet</a>' : '');
+    showToast("Đã tự tạo CSDL trên Google Drive!");
+  } catch (err) {
+    showToast("Lỗi tạo CSDL Drive: " + err.message);
+  }
+}
+
+async function backupToDrive() {
+  saveOtaPrefs();
+  const url = state.config.ota.scriptUrl;
+  if (!url) return showToast("Hãy dán URL Web App Google Apps Script trước!");
+  showToast("Đang sao lưu CSDL lên Google Drive...");
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "backup_db", data: getSafeDbSnapshot() })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "Lỗi sao lưu");
+    showToast("Đã sao lưu lên Google Drive & Sheet!");
+  } catch (err) {
+    showToast("Lỗi sao lưu Drive: " + err.message);
+  }
+}
+
+async function restoreFromDrive() {
+  saveOtaPrefs();
+  const url = state.config.ota.scriptUrl;
+  if (!url) return showToast("Hãy dán URL Web App Google Apps Script trước!");
+  showToast("Đang tải CSDL từ Google Drive...");
+  try {
+    const res = await fetch(url + (url.includes("?") ? "&" : "?") + "action=restore_db");
+    const json = await res.json();
+    if (!json.ok || !json.data) throw new Error(json.error || "Không có dữ liệu");
+    applyImportedDb(json.data);
+    showToast("Đã khôi phục CSDL từ Google Drive!");
+  } catch (err) {
+    showToast("Lỗi khôi phục Drive: " + err.message);
+  }
+}
+
+async function publishOtaRelease() {
+  saveOtaPrefs();
+  const url = state.config.ota.scriptUrl;
+  if (!url) return showToast("Hãy dán URL Web App Google Apps Script trước!");
+  const version = document.getElementById("pubOtaVer").value.trim();
+  const apkDriveUrl = document.getElementById("pubOtaUrl").value.trim();
+  const notes = document.getElementById("pubOtaNotes").value.trim();
+  if (!version || !apkDriveUrl) return showToast("Nhập đủ Phiên bản và Link APK Google Drive!");
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "publish_ota", version, apkDriveUrl, notes })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "Lỗi xuất bản");
+    showToast("Đã xuất bản OTA v" + version + " lên Drive!");
+  } catch (err) {
+    showToast("Lỗi xuất bản OTA: " + err.message);
+  }
+}
+
+/* LOCAL JSON EXPORT / IMPORT */
+function exportLocalJson() {
+  const blob = new Blob([JSON.stringify(getSafeDbSnapshot(), null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "lkptm_database.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  showToast("Đã xuất tệp lkptm_database.json!");
+}
+
+function importLocalJson(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(reader.result);
+      applyImportedDb(obj);
+      showToast("Đã nạp thành công CSDL JSON!");
+    } catch (err) {
+      showToast("Tệp JSON không hợp lệ!");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function applyImportedDb(obj) {
+  if (Array.isArray(obj.categories) && obj.categories.length) state.categories = obj.categories;
+  if (Array.isArray(obj.products)) state.products = obj.products;
+  if (obj.config) {
+    const keepApi = state.config.api;
+    state.config = Object.assign({}, state.config, obj.config);
+    state.config.api = Object.assign({}, obj.config.api || {}, keepApi);
+  }
+  sanitizeAllData();
+  saveState();
+  refreshAllUI();
+}
+
+/* CLOCK */
+function startClock() {
+  const tick = () => {
+    const d = new Date();
+    const days = ["CN","T2","T3","T4","T5","T6","T7"];
+    const p2 = n => String(n).padStart(2, "0");
+    const el = document.getElementById("clockChip");
+    if (el) el.textContent = p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds()) + " · " + days[d.getDay()] + ", " + p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear();
+  };
+  tick();
+  setInterval(tick, 1000);
+}
+
+function refreshAllUI() {
+  applyHeaderBg();
+  document.documentElement.style.setProperty("--app-bg", state.config.appBgColor || "#f0f2f5");
+  document.getElementById("bgCurDot").style.background = state.config.appBgColor || "#f0f2f5";
+  document.getElementById("bgCurName").textContent = state.config.appBgName || "Xám WP";
+  renderBgSwatches();
+  document.getElementById("mqEnabled").checked = state.config.marquee.enabled !== false;
+  document.getElementById("mqText").value = state.config.marquee.text || "";
+  renderMarqueeColorSwatches();
+  applyMarquee();
+  applyAppTexts();
+  applyContactUI();
+  loadApiForm();
+  document.getElementById("otaAutoCheck").checked = state.config.ota.autoCheck !== false;
+  document.getElementById("otaAdminEmail").value = state.config.ota.adminEmail || "phamvin";
+  document.getElementById("otaScriptUrl").value = state.config.ota.scriptUrl || "";
+  renderCategoryCheckboxes([]);
+  renderCategoryFilter();
+  updateNavCount();
+  renderProductList();
+}
+
+function init() {
+  try {
+    loadState();
+    document.querySelectorAll(".sync-svg-slot").forEach(el => { el.innerHTML = SYNC_SVG; });
+    document.getElementById("brandLogo").src = DEFAULT_ICON_SVG;
+    document.getElementById("contactLogo").src = DEFAULT_ICON_SVG;
+    document.getElementById("wpCodePre").textContent = WPCODE_TEXT;
+    refreshAllUI();
+    addAttrRow("", "");
+    startClock();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    if (state.config.ota.autoCheck && state.config.ota.scriptUrl) {
+      checkOtaUpdate(false);
+    }
+  } catch (err) {
+    console.error("Init error:", err);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

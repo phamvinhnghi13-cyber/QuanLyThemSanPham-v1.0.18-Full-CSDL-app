@@ -1,0 +1,21 @@
+{
+  "name": "Quản Lý & Thêm Sản Phẩm - Linh Kiện Pin Tháp Mười",
+  "short_name": "QL Sản Phẩm",
+  "description": "Ứng dụng quản lý, thêm sản phẩm WooCommerce 2 chiều, OTA & CSDL Google Drive - Linh Kiện Pin Tháp Mười",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0f2f5",
+  "theme_color": "#125B7A",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

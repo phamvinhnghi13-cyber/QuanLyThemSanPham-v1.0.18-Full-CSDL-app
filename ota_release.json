@@ -1,0 +1,11 @@
+{
+  "version": "1.0.18",
+  "versionCode": 10018,
+  "releaseDate": "2026-12-19",
+  "apkDriveUrl": "",
+  "apkFileId": "",
+  "forceUpdate": false,
+  "notes": "Phiên bản v1.0.18: Đồng bộ 2 chiều phân trang đủ sản phẩm, chuẩn hóa ký tự &, thanh tiêu đề Sen Tháp Mười trong suốt, 6 nút Liên hệ mở thẳng, tùy chỉnh màu chữ chạy và OTA + CSDL Google Drive.",
+  "author": "Mr. Nghi - Linh Kiện Pin Tháp Mười",
+  "website": "https://linhkienpinthapmuoi.io.vn"
+}

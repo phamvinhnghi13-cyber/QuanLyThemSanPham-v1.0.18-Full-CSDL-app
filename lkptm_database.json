@@ -1,0 +1,625 @@
+{
+  "schemaVersion": "1.0.18",
+  "exportedAt": "2026-12-19T21:45:00+07:00",
+  "owner": "Mr. Nghi - Linh Kiện Pin Tháp Mười",
+  "website": "https://linhkienpinthapmuoi.io.vn",
+  "config": {
+    "appVersion": "1.0.18",
+    "packageId": "vn.io.linhkienpinthapmuoi.app",
+    "appBgColor": "#f0f2f5",
+    "appBgName": "Xám WP",
+    "headerBgMode": "default",
+    "marquee": {
+      "enabled": true,
+      "text": "Linh Kiện Pin Tháp Mười • Chuyên Pin 18650, 21700, 33140 & Đèn Solar • Hotline: 0937915712 • Zalo: 0332486993 • linhkienpinthapmuoi.io.vn",
+      "speed": 26,
+      "color": "auto"
+    },
+    "contact": {
+      "storeName": "Linh Kiện Pin Tháp Mười",
+      "subtitle": "Phụ trách: Mr. Nghi • Chuyên Pin 18650, 21700, 33140 & Solar",
+      "phone": "0937915712",
+      "zalo": "0332486993",
+      "website": "https://linhkienpinthapmuoi.io.vn",
+      "address": "Số 1756/Tk Ấp 3, Tân Kiều, Tháp Mười, Đồng Tháp",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Solar+Ng%E1%BB%8Dc+Gi%C3%A0u+1756%2FTk+%E1%BA%A4p+3+T%C3%A2n+Ki%E1%BB%81u+Th%C3%A1p+M%C6%B0%E1%BB%9Di+%C4%90%E1%BB%93ng+Th%C3%A1p",
+      "hours": "07:30 – 20:00 hàng ngày"
+    },
+    "texts": {
+      "headerTitle": "QUẢN LÝ & THÊM SẢN PHẨM",
+      "weatherLabel": "Tháp Mười",
+      "composerTitle": "Soạn nhanh tin nhắn hỗ trợ / báo giá",
+      "footerLine1": "Copyright © Mr. Nghi - Linh Kiện Pin Tháp Mười",
+      "footerLine2": "Website: linhkienpinthapmuoi.io.vn • Hotline: 0937915712",
+      "changelogTitle": "Lịch sử phát triển (v1.0.18)",
+      "changelogBody": "• Đồng bộ 2 chiều WooCommerce phân trang đủ sản phẩm (Tấm pin Longi...)\n• Chuẩn hóa ký tự & trên danh mục và sản phẩm\n• Cập nhật OTA & tự tạo CSDL trên Google Drive cho Admin\n• Tùy chỉnh màu chữ chạy, màu nền thu gọn, thanh tiêu đề trong suốt\n• 6 nút Liên hệ mở thẳng Gọi / Zalo / Website / Maps / Chia sẻ"
+    },
+    "ota": {
+      "scriptUrl": "",
+      "adminEmail": "phamvin",
+      "autoCheck": true,
+      "folderName": "LKPTM_Database_Admin",
+      "sheetName": "LKPTM_SanPham_DB"
+    },
+    "api": {
+      "url": "https://linhkienpinthapmuoi.io.vn",
+      "ck": "",
+      "cs": "",
+      "wpUser": "",
+      "wpAppPass": "",
+      "detectedVersion": "wc/v3"
+    }
+  },
+  "categories": [
+    {
+      "id": 101,
+      "name": "Pin Lithium",
+      "slug": "pin-lithium",
+      "parent": 0,
+      "count": 3
+    },
+    {
+      "id": 102,
+      "name": "Pin 18650",
+      "slug": "pin-18650",
+      "parent": 101,
+      "count": 1
+    },
+    {
+      "id": 103,
+      "name": "Pin 21700",
+      "slug": "pin-21700",
+      "parent": 101,
+      "count": 1
+    },
+    {
+      "id": 104,
+      "name": "Pin 33140",
+      "slug": "pin-33140",
+      "parent": 101,
+      "count": 1
+    },
+    {
+      "id": 105,
+      "name": "Tấm pin năng lượng mặt trời",
+      "slug": "tam-pin-nang-luong-mat-troi",
+      "parent": 0,
+      "count": 2
+    },
+    {
+      "id": 106,
+      "name": "Tấm pin Longi",
+      "slug": "tam-pin-longi",
+      "parent": 105,
+      "count": 2
+    },
+    {
+      "id": 107,
+      "name": "Đèn năng lượng mặt trời",
+      "slug": "den-nang-luong-mat-troi",
+      "parent": 0,
+      "count": 1
+    },
+    {
+      "id": 108,
+      "name": "Sạc & phụ kiện pin",
+      "slug": "sac-phu-kien-pin",
+      "parent": 0,
+      "count": 1
+    },
+    {
+      "id": 109,
+      "name": "Vỏ pin & kẽm hàn",
+      "slug": "vo-pin-kem-han",
+      "parent": 0,
+      "count": 1
+    },
+    {
+      "id": 110,
+      "name": "Vỏ pin & khung đế",
+      "slug": "vo-pin-khung-de",
+      "parent": 0,
+      "count": 1
+    },
+    {
+      "id": 111,
+      "name": "Mạch bảo vệ BMS",
+      "slug": "mach-bao-ve-bms",
+      "parent": 0,
+      "count": 0
+    }
+  ],
+  "products": [
+    {
+      "id": 1001,
+      "wcId": null,
+      "name": "Tấm pin Longi 550W Hi-MO 5 Mono Half-Cell",
+      "slug": "tam-pin-longi-550w-himo5",
+      "status": "publish",
+      "type": "simple",
+      "sku": "LONGI-550W-H5",
+      "regular_price": "2650000",
+      "sale_price": "2490000",
+      "manage_stock": true,
+      "stock_quantity": 18,
+      "stock_status": "instock",
+      "weight": "27.5",
+      "dimensions": {
+        "length": "2256",
+        "width": "1133",
+        "height": "35"
+      },
+      "categories": [
+        105,
+        106
+      ],
+      "category_names": [
+        "Tấm pin năng lượng mặt trời",
+        "Tấm pin Longi"
+      ],
+      "tags": [
+        "Longi",
+        "550W",
+        "Mono",
+        "Solar"
+      ],
+      "short_description": "Tấm pin năng lượng mặt trời Longi 550W hiệu suất cao, khung nhôm chịu lực, bảo hành hiệu suất 25 năm.",
+      "description": "<h3>Thông số kỹ thuật Tấm pin Longi 550W</h3><ul><li>Công suất cực đại (Pmax): 550Wp</li><li>Hiệu suất module: 21.3%</li><li>Điện áp hở mạch (Voc): 49.8V</li><li>Dòng ngắn mạch (Isc): 13.98A</li><li>Kích thước: 2256 × 1133 × 35 mm</li></ul>",
+      "attributes": [
+        {
+          "name": "Công suất",
+          "options": "550W"
+        },
+        {
+          "name": "Công nghệ Cell",
+          "options": "Mono PERC Half-Cell"
+        },
+        {
+          "name": "Bảo hành",
+          "options": "12 năm vật lý / 25 năm hiệu suất"
+        }
+      ],
+      "youtube_url": "",
+      "featured_image": "",
+      "gallery_images": [],
+      "upsell_skus": "LONGI-580W-H6",
+      "cross_sell_skus": "",
+      "purchase_note": "Hỗ trợ giao chành xe khu vực Đồng Tháp và các tỉnh lân cận.",
+      "menu_order": 1,
+      "reviews_allowed": true,
+      "seo_title": "Tấm pin Longi 550W Hi-MO 5 chính hãng | Linh Kiện Pin Tháp Mười",
+      "seo_description": "Cung cấp tấm pin mặt trời Longi 550W chính hãng giá tốt tại Tháp Mười, Đồng Tháp.",
+      "updatedAt": "2026-12-19T21:45:00+07:00"
+    },
+    {
+      "id": 1002,
+      "wcId": null,
+      "name": "Tấm pin Longi 580W Hi-MO 6 Explorer Hai Mặt Kính",
+      "slug": "tam-pin-longi-580w-himo6",
+      "status": "publish",
+      "type": "simple",
+      "sku": "LONGI-580W-H6",
+      "regular_price": "2850000",
+      "sale_price": "2690000",
+      "manage_stock": true,
+      "stock_quantity": 12,
+      "stock_status": "instock",
+      "weight": "28.2",
+      "dimensions": {
+        "length": "2278",
+        "width": "1134",
+        "height": "30"
+      },
+      "categories": [
+        105,
+        106
+      ],
+      "category_names": [
+        "Tấm pin năng lượng mặt trời",
+        "Tấm pin Longi"
+      ],
+      "tags": [
+        "Longi",
+        "580W",
+        "Hi-MO 6",
+        "Solar"
+      ],
+      "short_description": "Tấm pin Longi Hi-MO 6 công nghệ HPBC 580W tối ưu hấp thụ ánh sáng yếu, độ suy hao thấp.",
+      "description": "<h3>Thông số kỹ thuật Tấm pin Longi 580W Hi-MO 6</h3><ul><li>Công suất cực đại: 580Wp</li><li>Hiệu suất module: 22.5%</li><li>Công nghệ: HPBC thế hệ mới</li></ul>",
+      "attributes": [
+        {
+          "name": "Công suất",
+          "options": "580W"
+        },
+        {
+          "name": "Công nghệ Cell",
+          "options": "HPBC"
+        }
+      ],
+      "youtube_url": "",
+      "featured_image": "",
+      "gallery_images": [],
+      "upsell_skus": "",
+      "cross_sell_skus": "",
+      "purchase_note": "",
+      "menu_order": 2,
+      "reviews_allowed": true,
+      "seo_title": "Tấm pin Longi 580W Hi-MO 6 | Linh Kiện Pin Tháp Mười",
+      "seo_description": "Tấm pin năng lượng mặt trời Longi 580W Hi-MO 6 tại Linh Kiện Pin Tháp Mười.",
+      "updatedAt": "2026-12-19T21:45:00+07:00"
+    },
+    {
+      "id": 1003,
+      "wcId": null,
+      "name": "Cell Pin Lithium 18650 Eve 25P 2500mAh Xả Cao 20A",
+      "slug": "pin-18650-eve-25p-2500mah",
+      "status": "publish",
+      "type": "simple",
+      "sku": "PIN-18650-EVE25P",
+      "regular_price": "42000",
+      "sale_price": "38000",
+      "manage_stock": true,
+      "stock_quantity": 240,
+      "stock_status": "instock",
+      "weight": "0.045",
+      "dimensions": {
+        "length": "65",
+        "width": "18",
+        "height": "18"
+      },
+      "categories": [
+        101,
+        102
+      ],
+      "category_names": [
+        "Pin Lithium",
+        "Pin 18650"
+      ],
+      "tags": [
+        "18650",
+        "EVE",
+        "Xả cao"
+      ],
+      "short_description": "Cell pin 18650 EVE 25P nội trở thấp ~13mΩ, chuyên đóng khối pin máy khoan, máy bắn vít.",
+      "description": "<h3>Thông số Cell Pin 18650 EVE 25P</h3><ul><li>Điện áp danh định: 3.6V (sạc đầy 4.2V)</li><li>Dung lượng: 2500mAh</li><li>Dòng xả liên tục: 20A</li></ul>",
+      "attributes": [
+        {
+          "name": "Dung lượng",
+          "options": "2500mAh"
+        },
+        {
+          "name": "Dòng xả",
+          "options": "20A"
+        }
+      ],
+      "youtube_url": "",
+      "featured_image": "",
+      "gallery_images": [],
+      "upsell_skus": "",
+      "cross_sell_skus": "VO-PIN-10CELL-MAKITA",
+      "purchase_note": "Bao đo nội trở cân áp trước khi gửi.",
+      "menu_order": 3,
+      "reviews_allowed": true,
+      "seo_title": "Pin 18650 EVE 25P xả cao 20A | Linh Kiện Pin Tháp Mười",
+      "seo_description": "Cell pin 18650 EVE 25P chính hãng nội trở đều cho máy công cụ.",
+      "updatedAt": "2026-12-19T21:45:00+07:00"
+    },
+    {
+      "id": 1004,
+      "wcId": null,
+      "name": "Cell Pin 21700 Lishen 4000mAh Xả Cao 35A",
+      "slug": "pin-21700-lishen-4000mah",
+      "status": "publish",
+      "type": "simple",
+      "sku": "PIN-21700-LS40",
+      "regular_price": "65000",
+      "sale_price": "59000",
+      "manage_stock": true,
+      "stock_quantity": 150,
+      "stock_status": "instock",
+      "weight": "0.069",
+      "dimensions": {
+        "length": "70",
+        "width": "21",
+        "height": "21"
+      },
+      "categories": [
+        101,
+        103
+      ],
+      "category_names": [
+        "Pin Lithium",
+        "Pin 21700"
+      ],
+      "tags": [
+        "21700",
+        "Lishen",
+        "4000mAh"
+      ],
+      "short_description": "Cell pin 21700 Lishen 4000mAh dòng xả mạnh, chuyên đóng pin máy mài, máy cắt cỏ, xe điện.",
+      "description": "<h3>Thông số Cell Pin 21700 Lishen</h3><ul><li>Dung lượng: 4000mAh</li><li>Dòng xả tối đa: 35A</li><li>Nội trở: 10–12 mΩ</li></ul>",
+      "attributes": [
+        {
+          "name": "Dung lượng",
+          "options": "4000mAh"
+        },
+        {
+          "name": "Dòng xả",
+          "options": "35A"
+        }
+      ],
+      "youtube_url": "",
+      "featured_image": "",
+      "gallery_images": [],
+      "upsell_skus": "",
+      "cross_sell_skus": "",
+      "purchase_note": "",
+      "menu_order": 4,
+      "reviews_allowed": true,
+      "seo_title": "Pin 21700 Lishen 4000mAh | Linh Kiện Pin Tháp Mười",
+      "seo_description": "Pin 21700 Lishen 4000mAh xả cao giá tốt.",
+      "updatedAt": "2026-12-19T21:45:00+07:00"
+    },
+    {
+      "id": 1005,
+      "wcId": null,
+      "name": "Cell Pin LiFePO4 33140 15Ah 3.2V Chuyên Đèn Solar & Lưu Trữ",
+      "slug": "pin-lifepo4-33140-15ah",
+      "status": "publish",
+      "type": "simple",
+      "sku": "PIN-33140-15AH",
+      "regular_price": "85000",
+      "sale_price": "78000",
+      "manage_stock": true,
+      "stock_quantity": 180,
+      "stock_status": "instock",
+      "weight": "0.265",
+      "dimensions": {
+        "length": "140",
+        "width": "33",
+        "height": "33"
+      },
+      "categories": [
+        101,
+        104
+      ],
+      "category_names": [
+        "Pin Lithium",
+        "Pin 33140"
+      ],
+      "tags": [
+        "33140",
+        "LiFePO4",
+        "15Ah",
+        "Solar"
+      ],
+      "short_description": "Pin sắt phốt phát 33140 3.2V 15Ah chu kỳ nạp xả trên 2000 lần, an toàn chống cháy nổ.",
+      "description": "<h3>Thông số Cell Pin 33140 15Ah</h3><ul><li>Loại pin: LiFePO4 3.2V</li><li>Dung lượng thực: 15Ah</li><li>Tuổi thọ: >2000 chu kỳ</li></ul>",
+      "attributes": [
+        {
+          "name": "Điện áp",
+          "options": "3.2V"
+        },
+        {
+          "name": "Dung lượng",
+          "options": "15Ah"
+        }
+      ],
+      "youtube_url": "",
+      "featured_image": "",
+      "gallery_images": [],
+      "upsell_skus": "",
+      "cross_sell_skus": "",
+      "purchase_note": "",
+      "menu_order": 5,
+      "reviews_allowed": true,
+      "seo_title": "Pin LiFePO4 33140 15Ah 3.2V | Linh Kiện Pin Tháp Mười",
+      "seo_description": "Cell pin sắt 33140 15Ah cho đèn năng lượng mặt trời và hệ lưu trữ.",
+      "updatedAt": "2026-12-19T21:45:00+07:00"
+    },
+    {
+      "id": 1006,
+      "wcId": null,
+      "name": "Bộ Sạc Pin 21V 2A Đèn Báo Tự Ngắt Chuẩn Chân DC 5.5×2.5mm",
+      "slug": "bo-sac-pin-21v-2a-tu-ngat",
+      "status": "publish",
+      "type": "simple",
+      "sku": "SAC-21V-2A-DC",
+      "regular_price": "95000",
+      "sale_price": "85000",
+      "manage_stock": true,
+      "stock_quantity": 45,
+      "stock_status": "instock",
+      "weight": "0.18",
+      "dimensions": {
+        "length": "115",
+        "width": "52",
+        "height": "32"
+      },
+      "categories": [
+        108
+      ],
+      "category_names": [
+        "Sạc & phụ kiện pin"
+      ],
+      "tags": [
+        "Sạc 21V",
+        "Adapter",
+        "Phụ kiện pin"
+      ],
+      "short_description": "Sạc 21V dòng chuẩn 2A cho khối pin 5S, báo đèn đỏ khi sạc và chuyển xanh tự ngắt khi đầy.",
+      "description": "<h3>Thông số Bộ Sạc 21V 2A</h3><ul><li>Ngõ vào: 100-240V AC 50/60Hz</li><li>Ngõ ra: 21V DC - 2A</li><li>Jack cắm: 5.5×2.5mm thông dụng</li></ul>",
+      "attributes": [
+        {
+          "name": "Điện áp ra",
+          "options": "21V - 2A"
+        }
+      ],
+      "youtube_url": "",
+      "featured_image": "",
+      "gallery_images": [],
+      "upsell_skus": "",
+      "cross_sell_skus": "",
+      "purchase_note": "",
+      "menu_order": 6,
+      "reviews_allowed": true,
+      "seo_title": "Bộ sạc pin 21V 2A tự ngắt | Linh Kiện Pin Tháp Mười",
+      "seo_description": "Sạc pin 5S 21V 2A có đèn báo tự ngắt an toàn.",
+      "updatedAt": "2026-12-19T21:45:00+07:00"
+    },
+    {
+      "id": 1007,
+      "wcId": null,
+      "name": "Kẽm Hàn Pin Niken Nguyên Chất 0.15mm × 8mm (Cuộn 1kg)",
+      "slug": "kem-han-pin-niken-015x8mm",
+      "status": "publish",
+      "type": "simple",
+      "sku": "KEM-NI-015-8",
+      "regular_price": "260000",
+      "sale_price": "240000",
+      "manage_stock": true,
+      "stock_quantity": 22,
+      "stock_status": "instock",
+      "weight": "1.0",
+      "dimensions": {
+        "length": "140",
+        "width": "140",
+        "height": "25"
+      },
+      "categories": [
+        109
+      ],
+      "category_names": [
+        "Vỏ pin & kẽm hàn"
+      ],
+      "tags": [
+        "Kẽm hàn",
+        "Niken",
+        "Đóng pin"
+      ],
+      "short_description": "Kẽm hàn cell pin 0.15mm bản 8mm ăn mối hàn đẹp, dẫn dòng tốt, chống rỉ sét.",
+      "description": "<h3>Thông số Kẽm Hàn Pin</h3><ul><li>Độ dày: 0.15mm</li><li>Bản rộng: 8mm</li><li>Quy cách: Cuộn 1kg</li></ul>",
+      "attributes": [
+        {
+          "name": "Kích thước",
+          "options": "0.15mm × 8mm"
+        }
+      ],
+      "youtube_url": "",
+      "featured_image": "",
+      "gallery_images": [],
+      "upsell_skus": "",
+      "cross_sell_skus": "",
+      "purchase_note": "",
+      "menu_order": 7,
+      "reviews_allowed": true,
+      "seo_title": "Kẽm hàn pin 0.15x8mm | Linh Kiện Pin Tháp Mười",
+      "seo_description": "Kẽm hàn cell pin 18650, 21700, 33140 dễ ăn mối hàn.",
+      "updatedAt": "2026-12-19T21:45:00+07:00"
+    },
+    {
+      "id": 1008,
+      "wcId": null,
+      "name": "Bộ Vỏ Pin 10 Cell Makita + Khung Đế + Mạch 3 Mosfet",
+      "slug": "vo-pin-10-cell-makita-khung-de",
+      "status": "publish",
+      "type": "simple",
+      "sku": "VO-PIN-10CELL-MAKITA",
+      "regular_price": "115000",
+      "sale_price": "98000",
+      "manage_stock": true,
+      "stock_quantity": 60,
+      "stock_status": "instock",
+      "weight": "0.24",
+      "dimensions": {
+        "length": "118",
+        "width": "76",
+        "height": "66"
+      },
+      "categories": [
+        110
+      ],
+      "category_names": [
+        "Vỏ pin & khung đế"
+      ],
+      "tags": [
+        "Vỏ pin",
+        "Khung đế",
+        "Makita 10 cell"
+      ],
+      "short_description": "Bộ vỏ nhựa ABS chống va đập, kèm khung giữ cell 18650, kẽm đôi, lò xo, ốc vít và mạch 3 Mosfet.",
+      "description": "<h3>Trọn bộ Vỏ Pin 10 Cell Makita</h3><ul><li>Chất liệu: Nhựa ABS dày chịu lực</li><li>Tương thích: Chân pin phổ thông Makita 4cm</li><li>Phụ kiện kèm theo: Khung đế, kẽm hàn, mạch bảo vệ 5S 3 Mosfet</li></ul>",
+      "attributes": [
+        {
+          "name": "Số cell hỗ trợ",
+          "options": "10 cell 18650 (5S2P)"
+        }
+      ],
+      "youtube_url": "",
+      "featured_image": "",
+      "gallery_images": [],
+      "upsell_skus": "",
+      "cross_sell_skus": "PIN-18650-EVE25P",
+      "purchase_note": "",
+      "menu_order": 8,
+      "reviews_allowed": true,
+      "seo_title": "Vỏ pin 10 cell Makita kèm khung đế | Linh Kiện Pin Tháp Mười",
+      "seo_description": "Bộ vỏ pin 10 cell chân phổ thông đầy đủ khung đế và mạch bảo vệ.",
+      "updatedAt": "2026-12-19T21:45:00+07:00"
+    },
+    {
+      "id": 1009,
+      "wcId": null,
+      "name": "Đèn Đường Năng Lượng Mặt Trời Kiwi V24 Công Suất Cao",
+      "slug": "den-duong-solar-kiwi-v24",
+      "status": "publish",
+      "type": "simple",
+      "sku": "SOLAR-KIWI-V24",
+      "regular_price": "1350000",
+      "sale_price": "1250000",
+      "manage_stock": true,
+      "stock_quantity": 14,
+      "stock_status": "instock",
+      "weight": "4.2",
+      "dimensions": {
+        "length": "520",
+        "width": "240",
+        "height": "75"
+      },
+      "categories": [
+        107
+      ],
+      "category_names": [
+        "Đèn năng lượng mặt trời"
+      ],
+      "tags": [
+        "Đèn Solar",
+        "Kiwi V24",
+        "Chiếu sáng"
+      ],
+      "short_description": "Đèn đường năng lượng mặt trời Kiwi V24 vỏ nhôm đúc tản nhiệt, chuẩn chống nước IP67, có remote hồng ngoại.",
+      "description": "<h3>Đặc điểm Đèn Solar Kiwi V24</h3><ul><li>Chuẩn chống nước: IP67 ngoài trời</li><li>Pin lưu trữ LiFePO4 dung lượng lớn</li><li>Tự động bật khi trời tối, tắt khi trời sáng, hỗ trợ hẹn giờ qua Remote IR</li></ul>",
+      "attributes": [
+        {
+          "name": "Chống nước",
+          "options": "IP67"
+        },
+        {
+          "name": "Điều khiển",
+          "options": "Cảm biến ánh sáng + Remote IR"
+        }
+      ],
+      "youtube_url": "",
+      "featured_image": "",
+      "gallery_images": [],
+      "upsell_skus": "",
+      "cross_sell_skus": "",
+      "purchase_note": "Bảo hành chính hãng tại Solar Ngọc Giàu - Linh Kiện Pin Tháp Mười.",
+      "menu_order": 9,
+      "reviews_allowed": true,
+      "seo_title": "Đèn đường năng lượng mặt trời Kiwi V24 | Solar Ngọc Giàu",
+      "seo_description": "Đèn solar Kiwi V24 chống nước IP67, lắp đặt và bảo hành tận nơi tại Tháp Mười, Đồng Tháp.",
+      "updatedAt": "2026-12-19T21:45:00+07:00"
+    }
+  ]
+}
